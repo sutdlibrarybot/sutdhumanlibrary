@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIVE into SUTD Research</title>
+<meta name="description" content="DIVE into SUTD Research: find SUTD researchers and subject experts. DIVE stands for Design·AI, Innovation, Venture, Exploration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+<style>
+:root{
+  --bg:#0a0a0a; --bg2:#111111; --card:#141414; --card2:#1a1a1a; --text:#ededed; --text2:#a1a1a1; --text3:#858585;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16); --hover:rgba(255,255,255,.05); --accent:#ededed;
+  --link:rgba(255,255,255,.22); --dive:#eff78f; --radius:14px; --radius-sm:10px; --pill:999px;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body.light{
+  --bg:#fafafa; --bg2:#f2f2f2; --card:#ffffff; --card2:#f5f5f5; --text:#141414; --text2:#555555; --text3:#737373;
+  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.18); --hover:rgba(0,0,0,.04); --accent:#141414; --link:rgba(0,0,0,.18); --dive:#252ac1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--text2);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+ 
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand b{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.dive{color:var(--dive);font-weight:800;letter-spacing:.01em}
+.hero h1 .dive{font-weight:800}
+.brand>span{font-size:12px;color:var(--text3);white-space:nowrap}
+nav.main{display:flex;gap:4px;margin-left:auto}
+nav.main a{padding:7px 12px;border-radius:var(--pill);color:var(--text2);font-size:13.5px;transition:background .15s,color .15s}
+nav.main a:hover{color:var(--text);background:var(--hover)}
+nav.main a.active{color:var(--text);background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
+.tools{display:flex;align-items:center;gap:8px}
+.iconbtn{height:34px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);color:var(--text2);font-size:12.5px;transition:all .15s}
+.iconbtn:hover{color:var(--text);border-color:var(--line2)}
+#menuBtn{display:none}
+ 
+nav.main a{display:inline-flex;align-items:center;gap:8px}
+nav.main a i{width:8px;height:8px;border-radius:50%;border:2px solid var(--c);flex:none;transition:background .15s}
+nav.main a:hover i{background:var(--c)}
+nav.main a.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+nav.main a.active i{background:var(--c)}
+ 
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 28px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{position:relative;padding:10px 14px 12px;color:var(--text2);font-size:14px;white-space:nowrap;transition:color .15s}
+.tabs a:hover{color:var(--text)}
+.tabs a.active{color:var(--text);font-weight:500}
+.tabs a.active:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--c)}
+ 
+.jhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 14px;flex-wrap:wrap}
+.jhead h2.sec{margin:0;color:var(--text)}
+.jhead p{margin:0}
+.eg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:22px;text-align:left}
+.eg:before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line2);border-radius:2px}
+.ecard{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border:1px solid var(--line);border-top:2px solid var(--c);border-radius:var(--radius);background:var(--card);transition:border-color .15s,background .15s,transform .15s}
+.ecard:hover{background:var(--card2);border-color:var(--line2);border-top-color:var(--c);transform:translateY(-1px)}
+.ecard .stop{position:absolute;top:-23px;left:18px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--c);box-shadow:0 0 0 4px var(--bg)}
+.ecard h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.ecard .ed{margin:0;color:var(--text);font-size:13.5px;line-height:1.45}
+.ecard .ef{margin:0;color:var(--text3);font-size:12.5px;line-height:1.45}
+.ecard .go{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:4px;color:var(--text2);font-size:13px}
+.ecard:hover .go{color:var(--text)}
+.stats{text-align:center}
+ 
+.ehead{margin-bottom:4px}
+.eover{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.ehead h1.title{padding-left:14px;border-left:3px solid var(--c)}
+.nextstop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.nextstop .pill{border-color:var(--line2);color:var(--text)}
+.nextstop .pill svg{margin-left:2px}
+.textarea,.idea textarea{width:100%;border-radius:var(--radius);border:1px solid var(--line2);background:var(--card);padding:14px 16px;font-size:15px;line-height:1.5;outline:none;resize:vertical;min-height:88px}
+.idea textarea:focus{border-color:var(--text3);box-shadow:0 0 0 4px var(--hover)}
+.idea{max-width:760px;margin-bottom:20px}
+.idea label{display:block;margin-bottom:6px}
+.ideaact{display:flex;gap:16px;align-items:center;margin-top:12px}
+.combos{margin:4px 0 8px}
+.combos .pill{white-space:normal;text-align:left;border-radius:18px;line-height:1.35}
+.pair>*{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;max-width:1000px;margin-bottom:20px}
+.pairbtn{padding-bottom:0}
+.pair .select{height:42px}
+.evl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text2)}
+.evl span{display:block;position:relative;padding-left:15px;line-height:1.45}.evl .dot{position:absolute;left:0;top:6px;width:7px;height:7px}.evl b{color:var(--text);font-weight:500}
+.grid.one{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.resline{margin:28px 0 4px}
+.stat3{display:flex;gap:40px;flex-wrap:wrap;margin:0 0 28px}
+.stat3 b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.stat3 span{font-size:12.5px;color:var(--text3)}
+.xfilters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr) auto;gap:16px;align-items:end;max-width:820px;margin-bottom:20px}
+.xfilters .select,.xfilters .input{height:40px}
+.xfilters .linkbtn{height:40px}
+.plist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}
+.prow{display:flex;gap:16px;align-items:flex-start;padding:14px 18px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .rk{width:28px;flex:none;color:var(--text3);font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}
+.prow .pb{flex:1;min-width:0}
+.prow .pn{font-weight:600;font-size:14.5px}
+.prow .pn:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.prow .pm2{font-size:12.5px;color:var(--text3);margin-top:1px}
+.prow .pr{font-size:12.5px;color:var(--text2);margin-top:6px;line-height:1.5}
+.prow .pr a{color:var(--text)}.prow .pr a:hover{text-decoration:underline;text-underline-offset:3px}
+.prow .pn2{text-align:right;flex:none}
+.prow .pn2 b{display:block;font-size:20px;font-weight:600;line-height:1.1}
+.prow .pn2 span{font-size:11.5px;color:var(--text3)}
+.eres{display:flex;flex-direction:column;gap:12px}
+.card.result{gap:6px}
+ul.why{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text2)}
+ul.why li{position:relative;padding-left:14px;line-height:1.45}
+ul.why li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#b963ff}
+ul.why a{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.card.result .person:hover .nm{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+select.select optgroup{font-style:normal}
+ 
+main{min-height:calc(100vh - 64px - 120px)}
+.wrap.page{padding-top:32px;padding-bottom:56px}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text3);margin-bottom:20px;flex-wrap:wrap}
+.crumbs a{color:var(--text2)} .crumbs a:hover{color:var(--text)}
+.crumbs .sep{color:var(--text3)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--text2);font-size:13px;padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:var(--pill);margin-right:6px}
+.back:hover{color:var(--text);border-color:var(--line2)}
+h1.title{font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px;line-height:1.25}
+h2.sec{font-size:13px;font-weight:600;color:var(--text2);margin:0 0 12px;letter-spacing:.01em}
+.lede{color:var(--text2);margin:0 0 24px;max-width:720px}
+.muted{color:var(--text3)}
+.small{font-size:12.5px}
+ 
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 0 44px;text-align:center}
+.hero h1{font-size:40px;font-weight:600;letter-spacing:-.03em;margin:0 0 10px}
+.hero p{color:var(--text2);margin:0 0 28px;font-size:15px}
+.hero p.tagline{margin:0 0 8px;font-size:16px;color:var(--text2);text-wrap:balance}
+.hero p.meaning{margin:0 0 30px;font-size:13px;letter-spacing:.02em;color:var(--text3)}
+.hero p.lead{margin:0 0 28px}
+.searchbox{position:relative;width:100%;max-width:680px;text-align:left}
+.searchbox input{width:100%;height:56px;border-radius:28px;border:1px solid var(--line2);background:var(--card);padding:0 24px 0 52px;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.searchbox input:focus{border-color:var(--text3);box-shadow:0 0 0 4px var(--hover)}
+.searchbox svg{position:absolute;left:20px;top:19px;width:18px;height:18px;stroke:var(--text3)}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px;max-width:720px}
+.stats{margin-top:40px;color:var(--text3);font-size:13px}
+.results{position:absolute;left:0;right:0;top:64px;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:8px;z-index:10;max-height:60vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.results .grp{font-size:11.5px;color:var(--text3);padding:8px 12px 4px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.results a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px}
+.results a:hover,.results a.sel{background:var(--hover)}
+.results .meta{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap;padding-left:12px}
+.results .empty{padding:14px 12px;color:var(--text2)}
+ 
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--pill);border:1px solid var(--line);background:transparent;color:var(--text2);font-size:13px;transition:all .15s;white-space:nowrap;max-width:100%}
+a.pill:hover,button.pill:hover{color:var(--text);border-color:var(--line2);background:var(--hover)}
+.pill.on{color:var(--text);border-color:var(--text3);background:var(--card2)}
+.pill .n{color:var(--text3);font-size:12px}
+.pill.static{cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.tag{display:inline-block;font-size:11.5px;color:var(--text3);border:1px solid var(--line);border-radius:var(--pill);padding:1px 8px;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+ 
+.dir{display:grid;grid-template-columns:248px 1fr;gap:32px;align-items:start}
+.filters{position:sticky;top:88px;display:flex;flex-direction:column;gap:20px}
+.fhead{display:flex;align-items:center;justify-content:space-between}
+.fgroup label{display:block;font-size:12px;color:var(--text3);margin-bottom:6px;font-weight:500}
+.select{width:100%;height:38px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);padding:0 10px;outline:none}
+.select:focus{border-color:var(--line2)}
+.input{width:100%;height:40px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);padding:0 16px;outline:none}
+.input:focus{border-color:var(--text3)}
+.linkbtn{color:var(--text2);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.linkbtn:hover{color:var(--text)}
+.linkbtn[disabled]{opacity:.4;cursor:default;text-decoration:none}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar .count{color:var(--text2);font-size:13px}
+.toolbar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.active-f{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.active-f .pill{font-size:12.5px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);transition:border-color .15s,background .15s;min-width:0}
+a.card:hover{border-color:var(--line2);background:var(--card2)}
+.person{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text2);background:var(--card2);border:1px solid var(--line)}
+.avatar.lg{width:72px;height:72px;font-size:22px}
+.person .nm{font-weight:600;font-size:14.5px;line-height:1.3}
+.person .tt{color:var(--text3);font-size:12.5px;line-height:1.4;margin-top:2px}
+.card .subs{display:flex;flex-wrap:wrap;gap:6px}
+.card .subs span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);border:1px solid var(--line);border-radius:var(--pill);padding:2px 9px;max-width:100%;min-width:0}
+.card .subs em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.person .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.net .legend span{white-space:nowrap}
+.navtheme{display:none}
+.card .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.more{display:flex;justify-content:center;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:var(--pill);border:1px solid var(--line2);color:var(--text);font-size:13.5px;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn.primary:hover{opacity:.88}
+ 
+.themes{display:flex;flex-direction:column;gap:28px}
+.theme-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.theme-h h3{margin:0;font-size:16px;font-weight:600}
+.theme-d{color:var(--text3);font-size:13px;margin:0 0 12px}
+ 
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:20px}
+.panel+.panel{margin-top:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.phead{display:flex;gap:20px;align-items:flex-start;margin-bottom:24px}
+.phead .sub{color:var(--text2);margin:2px 0 0}
+.phead .roles{color:var(--text3);font-size:13px;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:12.5px;color:var(--text2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;background:var(--bg2);margin-top:12px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px}
+.kv dt{color:var(--text3)} .kv dd{margin:0;color:var(--text2)}
+.list{display:flex;flex-direction:column}
+.list a,.list div.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list a:first-child,.list div.row:first-child{border-top:0;padding-top:0}
+.list a:hover .t{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.list .t{color:var(--text);font-size:13.5px}
+.list .r{margin-left:auto;color:var(--text3);font-size:12px;white-space:nowrap;padding-left:8px}
+.paper{padding:12px 0;border-top:1px solid var(--line)}
+.paper:first-child{border-top:0;padding-top:0}
+.paper .pt{font-size:13.5px;line-height:1.45}
+.paper .pm{font-size:12px;color:var(--text3);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}
+.paper a.pt:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.paper .pm a{color:var(--text2)} .paper .pm a:hover{color:var(--text)}
+.subrow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.subrow:first-child{border-top:0;padding-top:0}
+.subrow .s{font-size:13.5px} .subrow .e{font-size:12px;color:var(--text3);margin-top:2px}
+.subrow a.s:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.subrow .dot{margin-top:7px}
+ 
+.net{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);overflow:hidden}
+.net svg{display:block;width:100%}
+.net .legend{display:flex;gap:8px 16px;font-size:11.5px;color:var(--text3);flex-wrap:wrap;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.net .legend span{display:inline-flex;align-items:center;gap:6px}
+.net .cap{position:absolute;right:14px;top:12px;font-size:11.5px;color:var(--text3)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--text);white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+.node{cursor:pointer}
+.node text{font-size:11px;fill:var(--text2);pointer-events:none;paint-order:stroke;stroke:var(--bg2);stroke-width:3px}
+.node.key text{fill:var(--text);font-weight:500}
+.netctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+ 
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 24px;color:var(--text2);gap:8px}
+.state b{color:var(--text);font-weight:600;font-size:15px}
+.spinner{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--text);animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel{height:132px;border-radius:var(--radius);background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.4s ease infinite;border:1px solid var(--line)}
+@keyframes sk{to{background-position:-200% 0}}
+.hint{font-size:13px;color:var(--text2);border:1px dashed var(--line2);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px}
+ 
+footer{border-top:1px solid var(--line);color:var(--text3);font-size:12.5px}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;padding-top:24px;padding-bottom:32px;flex-wrap:wrap}
+footer a{color:var(--text2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+footer p{margin:0 0 4px}
+.fbtn{display:none}
+.fbtnrow{display:none}
+ 
+@media (max-width:960px){
+  .detail{grid-template-columns:1fr}
+  .dir{grid-template-columns:1fr}
+  .filters{position:static;display:none;border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--card)}
+  .filters.open{display:flex}
+  .fbtn{display:inline-flex}
+  .fbtnrow{display:flex;gap:16px;align-items:center}
+}
+@media (max-width:960px){
+  .eg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eg:before{display:none}.ecard .stop{display:none}
+}
+@media (max-width:820px){
+  main{min-height:calc(100vh - 64px - 120px)}
+  .hero{padding:36px 0 28px}
+  .hero p.lead{margin-bottom:22px}
+  .pair{grid-template-columns:1fr}
+  .xfilters{grid-template-columns:1fr}
+  .xfilters .linkbtn{height:auto;text-align:left}
+  .prow{padding:12px 14px;gap:10px}
+  .prow .pn2 b{font-size:17px}
+  .stat3{gap:24px}
+  #menuBtn{display:inline-flex;align-items:center}
+  nav.main{position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 16px;display:none}
+  nav.main.open{display:flex}
+  nav.main a{padding:12px 14px;border-radius:10px;font-size:15px}
+  .tools{margin-left:auto}
+  #themeBtn{display:none}
+  nav.main .navtheme{display:block;text-align:left;padding:12px 14px;border-radius:10px;font-size:15px;color:var(--text2);border-top:1px solid var(--line);margin-top:6px}
+  .brand>span{font-size:10.5px}
+  .wrap{padding:0 16px}
+  .hero h1{font-size:30px}
+  .searchbox input{padding:0 16px 0 46px}
+  .searchbox svg{left:18px}
+  h1.title{font-size:23px}
+  .phead{gap:14px}
+  .avatar.lg{width:56px;height:56px;font-size:18px}
+  .kv{grid-template-columns:96px 1fr}
+}
+@media (max-width:560px){.eg{grid-template-columns:1fr}.stat3 b{font-size:22px}}
+
+ 
+ 
+body.is-home header.top .brand{display:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero.hero-ed{position:relative;isolation:isolate;display:block;text-align:left;padding:64px 0 24px;min-height:0;overflow-x:clip}
+.hero.hero-ed>*{position:relative;z-index:1}
+.hero.hero-ed>canvas.heronet{position:absolute;inset:0;z-index:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 62%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 30%,#000 62%)}
+.ed-copy{min-width:0;max-width:100%}
+.ed-kicker{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin:0 0 20px}
+.ed-kicker i{width:28px;height:2px;background:var(--dive);border-radius:2px}
+.hero-ed h1{font-size:72px;line-height:1.04;letter-spacing:-.045em;font-weight:600;margin:0 0 24px;display:flex;flex-direction:column;align-items:flex-start}
+.hero-ed h1 .l1{display:block}
+.hero-ed .ed-rot{display:block;position:relative;clip-path:inset(-.04em -100vw 0 0);padding:0 .04em .06em;font-weight:700;letter-spacing:-.04em;max-width:100%;min-height:1.1em;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hero-ed .ed-rot .rotw{display:inline-block;white-space:nowrap;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+.hero-ed .ed-rot .rotw.out{position:absolute;left:.04em;top:0;transform:translateY(-70%);opacity:0}
+.hero-ed .ed-rot .rotw.in{animation:rotin .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes rotin{from{transform:translateY(70%);opacity:0}to{transform:translateY(0);opacity:1}}
+.hero-ed p.tagline{font-size:19px;margin:0 0 6px;color:var(--text2)}
+.hero-ed p.meaning{font-size:13px;margin:0 0 28px}
+.hero-ed .searchbox{max-width:620px}
+.ed-actions{display:flex;align-items:center;gap:14px;margin-top:18px}
+.surprise-btn{border-color:color-mix(in srgb,var(--dive) 55%,transparent)}
+.surprise-btn span{color:var(--dive)}
+ 
+.hero-ed .suggest{justify-content:flex-start;margin:26px 0 0;max-width:860px}
+.hero-ed+.jhead{margin-top:16px}
+@media (max-width:900px){
+  .hero-ed h1{font-size:48px}
+  .hero.hero-ed{min-height:0}
+}
+@media (max-width:820px){
+  .hero.hero-ed{padding:40px 0 28px}
+  .hero-ed+.jhead{margin-top:36px}
+}
+@media (max-width:640px){
+  .hero.hero-ed>canvas.heronet{
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.6) 100%);
+    mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 22%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.6) 100%)}
+  .ed-actions{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion: reduce){.hero-ed .ed-rot{transition:none}.hero-ed .ed-rot .rotw{transition:none;animation:none}}
+
+/* Text layout: one reading width and one rhythm for intro and description text */
+.lede{max-width:none;line-height:1.6;text-wrap:pretty}
+.wrap.page>.lede{margin-bottom:20px}
+.theme-d,.hint,.note,.phead .sub,p.small,div.small.muted,.subrow .e,.ecard .ed,.ecard .ef{text-wrap:pretty}
+.theme-d,.hint,.note,.phead .sub,p.small,div.small.muted,.subrow .e{line-height:1.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="DIVE into SUTD Research, home">
+      <b><span class="dive">DIVE</span> into SUTD Research</b>
+      <span>Design·AI, Innovation, Venture, Exploration</span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#/explore" data-k="explore" style="--c:#1a9dff"><i></i>Explore</a>
+      <a href="#/experiment" data-k="experiment" style="--c:#4caf50"><i></i>Experiment</a>
+      <a href="#/expose" data-k="expose" style="--c:#ff9f1c"><i></i>Expose</a>
+      <a href="#/enterprise" data-k="enterprise" style="--c:#b963ff"><i></i>Enterprise</a>
+      <button class="navtheme" id="themeBtn2" type="button">Switch to light mode</button>
+    </nav>
+    <div class="tools">
+      <button class="iconbtn" id="themeBtn" type="button">Light mode</button>
+      <button class="iconbtn" id="menuBtn" type="button" aria-expanded="false" aria-label="Open the menu">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="view">
+  <div class="wrap page">
+    <div class="state"><div class="spinner" aria-hidden="true"></div><b>Loading the research directory</b><span>This usually takes a few seconds.</span></div>
+    <div class="grid" aria-hidden="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b style="color:var(--text2);font-weight:600"><span class="dive">DIVE</span> into SUTD Research</b>. Compiled by SUTD Library. <span id="updated"></span></p>
+      <p>Data sources: <a href="https://www.sutd.edu.sg/about/people/faculty/" target="_blank" rel="noopener">SUTD faculty profiles</a>, the <a href="https://repository.sutd.edu.sg/esploro/" target="_blank" rel="noopener">SUTD Research Portal</a> and <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>.</p>
+    </div>
+    <div style="max-width:440px">
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var D=null, IX=null, STATE={dirShown:48,exposeShown:25,entShown:8};
+var E4=[
+ {key:'explore',name:'Explore',colour:'#1a9dff',tag:'Discover new interests, perspectives, and possibilities.',action:'Browse subjects by theme, or open a surprise.',cta:'Start exploring',href:'#/explore'},
+ {key:'experiment',name:'Experiment',colour:'#4caf50',tag:'Try, test, and create.',action:'Choose two subjects and see who works across both.',cta:'Compare two subjects',href:'#/experiment'},
+ {key:'expose',name:'Expose',colour:'#ff9f1c',tag:'Be globally savvy.',action:'See SUTD\u2019s international partner institutions.',cta:'See the partners',href:'#/expose'},
+ {key:'enterprise',name:'Enterprise',colour:'#b963ff',tag:'Turn ideas into action and meaningful impact.',action:'Describe a project idea and find suggested experts.',cta:'Describe your idea',href:'#/enterprise'}
+];
+var REG=null;try{REG=new Intl.DisplayNames(['en-GB'],{type:'region'});}catch(e){}
+function cname(cc){try{return (REG&&REG.of(cc))||cc;}catch(e){return cc;}}
+function efind(k){for(var i=0;i<E4.length;i++)if(E4[i].key===k)return E4[i];return null;}
+var SRC_LABEL={Profile:'From profile',Papers:'From publications',Both:'From profile and publications'};
+var GS=!!(window.google&&google.script&&google.script.history);
+var CUR='';   
+function currentHash(){return GS?CUR:location.hash.replace(/^#/,'');}
+function $(s,el){return (el||document).querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function plural(n,one,many){return n+' '+(n===1?one:(many||one+'s'));}
+function initials(name){var p=String(name).replace(/[^A-Za-z\u00C0-\u024F\s-]/g,'').trim().split(/\s+/);return ((p[0]||'')[0]||'').toUpperCase()+((p.length>1?p[p.length-1]:'')[0]||'').toUpperCase();}
+function norm(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');}
+function listJoin(a){if(a.length<2)return a.join('');return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function enc(s){return encodeURIComponent(s);}
+
+
+function boot(){
+  if(window.google&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(function(json){
+      try{start(typeof json==='string'?JSON.parse(json):json);}catch(e){fail(e);}
+    }).withFailureHandler(fail).getData();
+  }else if(window.__KMAP_DATA__){start(window.__KMAP_DATA__);}
+  else fetch('./data.json').then(function(res){
+    if(!res.ok) throw new Error('Could not load data.json (HTTP '+res.status+')');
+    return res.json();
+  }).then(function(json){
+    try{start(typeof json==='string'?JSON.parse(json):json);}catch(e){fail(e);}
+  }).catch(fail);
+}
+function fail(err){
+  $('#view').innerHTML='<div class="state"><b>The directory could not be loaded</b><span>Please refresh the page or try again in a few minutes.</span><span class="small muted">'+esc(err&&err.message||err)+'</span></div>';
+}
+function start(d){
+  D=d; IX=index(d);
+  var lu=d.meta&&d.meta.lastUpdated;
+  $('#updated').textContent=lu?('Last updated '+lu+'.'):'';
+  if(GS){
+    google.script.history.setChangeHandler(function(e){CUR=(e.location&&e.location.hash)||'';route();});
+    google.script.url.getLocation(function(loc){CUR=loc.hash||'';route();});
+  } else {
+    window.addEventListener('hashchange',route);
+    route();
+  }
+}
+
+
+function index(d){
+  var ix={R:{},S:{},T:{},P:{},C:{},sByR:{},rByS:{},pByR:{},coByR:{},rByC:{},sByT:{},rByPillar:{}};
+  d.themes.forEach(function(t){ix.T[t.id]=t;ix.sByT[t.id]=[];});
+  d.pillars.forEach(function(p){ix.P[p.code]=p;});
+  d.centres.forEach(function(c){ix.C[c.name]=c;ix.rByC[c.name]=[];});
+  d.subjects.forEach(function(s){ix.S[s.id]=s;ix.rByS[s.id]=[];(ix.sByT[s.theme]=ix.sByT[s.theme]||[]).push(s);});
+  d.researchers.forEach(function(r){ix.R[r.id]=r;ix.sByR[r.id]=[];ix.pByR[r.id]=[];ix.coByR[r.id]=[];
+    r.centres.forEach(function(c){(ix.rByC[c]=ix.rByC[c]||[]).push(r);});
+    r.pillars.forEach(function(p){(ix.rByPillar[p]=ix.rByPillar[p]||[]).push(r);});});
+  d.links.forEach(function(l){ix.sByR[l.r].push(l);ix.rByS[l.s].push(l);});
+  ix.PT={};ix.plByP={};ix.plByR={};
+  (d.partners||[]).forEach(function(p){ix.PT[p.id]=p;ix.plByP[p.id]=[];});
+  (d.partnerLinks||[]).forEach(function(l){if(ix.plByP[l.p]&&ix.R[l.r]){ix.plByP[l.p].push({r:l.r,n:l.papers});(ix.plByR[l.r]=ix.plByR[l.r]||[]).push({p:l.p,n:l.papers});}});
+  Object.keys(ix.plByR).forEach(function(k){ix.plByR[k].sort(function(a,b){return b.n-a.n;});});
+  Object.keys(ix.plByP).forEach(function(k){ix.plByP[k].sort(function(a,b){return b.n-a.n;});});
+  d.papers.forEach(function(p){if(p.r&&ix.pByR[p.r])ix.pByR[p.r].push(p);});
+  d.collaborations.forEach(function(c){ix.coByR[c.a].push({id:c.b,n:c.papers});ix.coByR[c.b].push({id:c.a,n:c.papers});});
+  Object.keys(ix.coByR).forEach(function(k){ix.coByR[k].sort(function(a,b){return b.n-a.n;});});
+  d.researchers.forEach(function(r){r._s=norm([r.name,r.title,r.interests.join(' '),r.clusters.join(' '),r.centres.join(' '),
+    ix.sByR[r.id].map(function(l){return (ix.S[l.s]||{}).name+' '+l.paperTopics.join(' ')+' '+l.profilePhrases.join(' ');}).join(' ')].join(' '));});
+  d.researchers.forEach(function(r){r._subj=norm(ix.sByR[r.id].map(function(l){return (ix.S[l.s]||{}).name;}).join(' '));r._int=norm(r.interests.join(' ')+' '+ix.sByR[r.id].map(function(l){return l.paperTopics.join(' ');}).join(' '));});
+  ix.researchersSorted=d.researchers.slice().sort(function(a,b){return norm(a.sortName).localeCompare(norm(b.sortName));});
+  var cl={};d.researchers.forEach(function(r){r.clusters.forEach(function(c){cl[c]=(cl[c]||0)+1;});});
+  ix.clusters=Object.keys(cl).sort();
+  return ix;
+}
+function themeOf(sid){var s=IX.S[sid];return s?IX.T[s.theme]:null;}
+function colourOf(sid){var t=themeOf(sid);return t?t.colour:'#888';}
+function pillarName(c){return (IX.P[c]&&IX.P[c].name)||c;}
+
+
+function parseHash(){
+  var h=currentHash().replace(/^\/?/,'');var q='';var i=h.indexOf('?');if(i>=0){q=h.slice(i+1);h=h.slice(0,i);}
+  var parts=h.split('/').filter(Boolean).map(decodeURIComponent);var params={};
+  q.split('&').forEach(function(kv){if(!kv)return;var p=kv.split('=');params[decodeURIComponent(p[0])]=decodeURIComponent((p[1]||'').replace(/\+/g,' '));});
+  return {parts:parts,params:params};
+}
+function go(h){
+  h=String(h).replace(/^#/,'');STATE.navs=(STATE.navs||0)+1;
+  if(GS){CUR=h;google.script.history.push(null,null,h);route();}
+  else location.hash='#'+h;
+}
+function replace(h){
+  h=String(h).replace(/^#/,'');
+  if(GS){CUR=h;(google.script.history.replace||google.script.history.push)(null,null,h);route();}
+  else history.replaceState(null,'',location.pathname+location.search+'#'+h);route();
+}
+function goBack(){if(STATE.navs>0){STATE.navs--;history.back();}else go('#/');}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();go(a.getAttribute('href'));
+});
+function setNav(key){
+  Array.prototype.forEach.call(document.querySelectorAll('nav.main a[data-k]'),function(a){var on=a.getAttribute('data-k')===key;a.classList.toggle('active',on);a.setAttribute('aria-current',on?'page':'false');});
+  $('nav.main').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+}
+function qs(params){var s=Object.keys(params).filter(function(k){return params[k];}).map(function(k){return enc(k)+'='+enc(params[k]);}).join('&');return s?'?'+s:'';}
+var REDIRECT={researchers:'/explore/researchers',centres:'/explore/centres',subjects:'/explore',network:'/experiment/network'};
+function route(){
+  if(!D)return;
+  var r=parseHash(),p=r.parts,v=$('#view');
+  document.body.classList.toggle('is-home',!p.length);
+  stopHeroFX(); 
+  if(p.length&&REDIRECT[p[0]]&&!(p[0]==='researchers'||p[0]==='centres'||p[0]==='subjects'||p[0]==='network'?p.length>1:false)){
+    var extra=p.length>1?'/'+p.slice(1).map(enc).join('/'):'';
+    replace('#'+REDIRECT[p[0]]+extra+qs(r.params));return;
+  }
+  if(!p.length){setNav('');renderHome(v);}
+  else if(p[0]==='explore'&&p.length===1){setNav('explore');renderExplore(v,'subjects');}
+  else if(p[0]==='explore'&&p[1]==='researchers'){setNav('explore');renderDirectory(v,r.params);}
+  else if(p[0]==='explore'&&p[1]==='centres'){setNav('explore');renderCentres(v);}
+  else if(p[0]==='researcher'&&IX.R[p[1]]){setNav('explore');renderResearcher(v,IX.R[p[1]]);}
+  else if(p[0]==='subject'&&IX.S[p[1]]){setNav('explore');renderSubject(v,IX.S[p[1]]);}
+  else if(p[0]==='centre'&&IX.C[p[1]]){setNav('explore');renderCentre(v,IX.C[p[1]]);}
+  else if(p[0]==='experiment'&&p.length===1){setNav('experiment');renderExperiment(v,r.params);}
+  else if(p[0]==='experiment'&&p[1]==='network'){setNav('experiment');renderNetwork(v,r.params);}
+  else if(p[0]==='expose'){setNav('expose');STATE.exposeShown=r.params.more?Number(r.params.more)||25:25;renderExpose(v,r.params);}
+  else if(p[0]==='partner'&&IX.PT[p[1]]){setNav('expose');renderPartner(v,IX.PT[p[1]]);}
+  else if(p[0]==='enterprise'){setNav('enterprise');STATE.entShown=8;renderEnterprise(v,r.params);}
+  else {setNav('');v.innerHTML='<div class="wrap page"><div class="state"><b>This page could not be found</b><span>The link may be out of date.</span><a class="btn" href="#/">Go to the home page</a></div></div>';}
+  var isDir=p[0]==='explore'&&p[1]==='researchers';
+  if(!((isDir||p[0]==='expose')&&STATE.keepScroll)) window.scrollTo(0,0);
+  STATE.keepScroll=false;
+}
+function crumbs(items){
+  var h='<div class="crumbs"><button class="back" onclick="window.__kmapBack()" aria-label="Go back">'+arrowLeft()+'Back</button>';
+  items.forEach(function(it,i){h+=(i?'<span class="sep" aria-hidden="true">\u203A</span>':'')+(it[1]?'<a href="'+it[1]+'">'+esc(it[0])+'</a>':'<span>'+esc(it[0])+'</span>');});
+  return h+'</div>';
+}
+function arrowLeft(){return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';}
+function searchIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';}
+
+
+function search(q){
+  var n=norm(q).trim();if(!n)return null;var terms=n.split(/\s+/);
+  function hit(s){return terms.every(function(t){return s.indexOf(t)>=0;});}
+  var rs=D.researchers.filter(function(r){return hit(r._s);}).map(function(r){var sc=(hit(norm(r.name))?20:0)+(hit(r._subj)?8:0)+(hit(r._int)?4:0);IX.sByR[r.id].forEach(function(l){if(hit(norm((IX.S[l.s]||{}).name)))sc+=2+Math.min(3,l.paperCount/10);});return {r:r,sc:sc};})
+    .sort(function(a,b){return b.sc-a.sc||norm(a.r.sortName).localeCompare(norm(b.r.sortName));}).map(function(x){return x.r;});
+  var ss=D.subjects.filter(function(s){return hit(norm(s.name));}).sort(function(a,b){return IX.rByS[b.id].length-IX.rByS[a.id].length;});
+  var cs=D.centres.filter(function(c){return hit(norm(c.name+' '+c.notes));});
+  return {r:rs,s:ss,c:cs};
+}
+function renderResults(box,q){
+  var res=search(q);if(!res){box.hidden=true;box.innerHTML='';return;}
+  var h='';
+  if(res.s.length){h+='<div class="grp">Subjects</div>';res.s.slice(0,5).forEach(function(s){h+='<a href="#/subject/'+enc(s.id)+'"><span class="dot" style="background:'+colourOf(s.id)+'"></span>'+esc(s.name)+'<span class="meta">'+plural(IX.rByS[s.id].length,'researcher')+'</span></a>';});}
+  if(res.c.length){h+='<div class="grp">Research centres</div>';res.c.slice(0,3).forEach(function(c){h+='<a href="#/centre/'+enc(c.name)+'">'+esc(c.name)+'<span class="meta">'+plural((IX.rByC[c.name]||[]).length,'researcher')+'</span></a>';});}
+  if(res.r.length){h+='<div class="grp">Researchers</div>';res.r.slice(0,7).forEach(function(r){h+='<a href="#/researcher/'+enc(r.id)+'"><span class="avatar" style="width:28px;height:28px;font-size:11px">'+esc(initials(r.name))+'</span>'+esc(r.name)+'<span class="meta">'+esc(r.title)+'</span></a>';});
+    if(res.r.length>7)h+='<a href="#/explore/researchers?q='+enc(q)+'"><span class="muted">Show all '+res.r.length+' matching researchers</span></a>';}
+  if(!h)h='<div class="empty">No results for \u201C'+esc(q)+'\u201D. Try a broader term, such as \u201Crobotics\u201D or \u201Csustainability\u201D.</div>';
+  box.innerHTML=h;box.hidden=false;
+}
+function bindSearch(input,box){
+  var sel=-1;
+  input.addEventListener('input',function(){sel=-1;renderResults(box,input.value);});
+  input.addEventListener('keydown',function(e){
+    var items=box.querySelectorAll('a');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      Array.prototype.forEach.call(items,function(a,i){a.classList.toggle('sel',i===sel);});items[sel].scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&items[sel])go(items[sel].getAttribute('href'));else if(input.value.trim())go('#/explore/researchers?q='+enc(input.value.trim()));}
+    else if(e.key==='Escape'){box.hidden=true;}
+  });
+  document.addEventListener('click',function(e){if(!box.contains(e.target)&&e.target!==input)box.hidden=true;});
+  input.addEventListener('focus',function(){if(input.value)renderResults(box,input.value);});
+}
+
+
+function eCards(){
+  return '<section class="eg" aria-label="The four E\u2019s of the DIVE journey">'+E4.map(function(e){
+    return '<a class="ecard" style="--c:'+e.colour+'" href="'+e.href+'"><i class="stop" aria-hidden="true"></i><h3>'+e.name+'</h3><p class="ed">'+e.tag+'</p><p class="ef">'+e.action+'</p><span class="go">'+e.cta+arrowRight()+'</span></a>';
+  }).join('')+'</section>';
+}
+function arrowRight(){return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';}
+function renderHome(v){
+  var feat=D.subjects.filter(function(s){return s.featured;});
+  if(!feat.length)feat=D.subjects.slice().sort(function(a,b){return IX.rByS[b.id].length-IX.rByS[a.id].length;}).slice(0,8);
+  var h='<div class="wrap"><section class="hero hero-ed"><canvas class="heronet" id="heronet" aria-hidden="true"></canvas>'+
+    '<div class="ed-copy">'+
+    '<p class="ed-kicker"><i aria-hidden="true"></i>SUTD Library \u00B7 Research directory</p>'+
+    '<h1><span class="l1"><span class="dive">DIVE</span> into SUTD</span><span class="rot ed-rot" id="rot" aria-hidden="true"><span class="rotw">Research</span></span><span class="sr-only">Research</span></h1>'+
+    '<p class="tagline">Find the people, subjects and partners behind it.</p><p class="meaning">Design\u00B7AI, Innovation, Venture, Exploration</p>'+
+    '<div class="searchbox">'+searchIcon()+'<input id="q" type="search" autocomplete="off" placeholder="Search researchers, subjects, centres\u2026" aria-label="Search researchers, subjects and centres"><div class="results" id="res" hidden></div></div>'+
+    '<div class="ed-actions"><button class="btn surprise-btn" type="button" data-act="surprise"><span aria-hidden="true">\u2726</span> Surprise me</button><span class="small muted">Open a random subject or researcher.</span></div>'+
+    '<div class="suggest">';
+  feat.slice(0,8).forEach(function(s){h+='<a class="pill" href="#/subject/'+enc(s.id)+'"><span class="dot" style="background:'+colourOf(s.id)+'"></span>'+esc(s.name)+'</a>';});
+  h+='</div></div></section>'+
+    '<div class="jhead"><h2 class="sec">Follow the DIVE journey</h2><p class="small muted">Four ways to find the right people at SUTD.</p></div>'+eCards()+
+    '<p class="stats">'+plural(D.researchers.length,'researcher')+', '+plural(D.subjects.length,'subject')+' and '+plural((D.partners||[]).length,'international partner institution')+'. <a class="linkbtn" href="#/explore/researchers">Browse all researchers</a></p></div>';
+  v.innerHTML=h;
+  var q=$('#q');bindSearch(q,$('#res'));
+  heroFX();
+}
+
+
+function dirFilter(params){
+  var q=norm(params.q||'').trim(),terms=q?q.split(/\s+/):[];
+  return IX.researchersSorted.filter(function(r){
+    if(params.pillar&&r.pillars.indexOf(params.pillar)<0)return false;
+    if(params.centre&&r.centres.indexOf(params.centre)<0)return false;
+    if(params.area&&r.clusters.indexOf(params.area)<0)return false;
+    if(params.theme&&!IX.sByR[r.id].some(function(l){return IX.S[l.s]&&IX.S[l.s].theme===params.theme;}))return false;
+    if(params.subject&&!IX.sByR[r.id].some(function(l){return l.s===params.subject;}))return false;
+    if(terms.length&&!terms.every(function(t){return r._s.indexOf(t)>=0;}))return false;
+    return true;
+  });
+}
+function hashWith(params,changes){
+  var p={};Object.keys(params).forEach(function(k){p[k]=params[k];});Object.keys(changes).forEach(function(k){if(changes[k])p[k]=changes[k];else delete p[k];});
+  var qs=Object.keys(p).filter(function(k){return p[k];}).map(function(k){return enc(k)+'='+enc(p[k]);}).join('&');
+  return '#/explore/researchers'+(qs?'?'+qs:'');
+}
+function personCard(r){
+  var subs=IX.sByR[r.id].slice(0,3);
+  var h='<a class="card" href="#/researcher/'+enc(r.id)+'"><div class="person"><span class="avatar">'+esc(initials(r.name))+'</span><div style="min-width:0"><div class="nm">'+esc(r.name)+'</div><div class="tt">'+esc(r.title||'')+(r.pillars.length?', '+esc(r.pillars.map(pillarName).join(' and ')):'')+'</div></div></div>';
+  if(subs.length){h+='<div class="subs">';subs.forEach(function(l){var s=IX.S[l.s];if(s)h+='<span title="'+esc(s.name)+'"><i class="dot" style="background:'+colourOf(s.id)+'"></i><em>'+esc(s.name)+'</em></span>';});h+='</div>';}
+  else h+='<div class="small muted">No subjects recorded yet.</div>';
+  return h+'</a>';
+}
+function renderDirectory(v,params){
+  var list=dirFilter(params);
+  var pillars=D.pillars.filter(function(p){return (IX.rByPillar[p.code]||[]).length;});
+  function opt(val,label,cur){return '<option value="'+esc(val)+'"'+(val===cur?' selected':'')+'>'+esc(label)+'</option>';}
+  var f='<aside class="filters" id="filters"><div class="fhead"><h2 class="sec" style="margin:0">Filters</h2><button class="linkbtn" id="clearAll"'+(hasFilters(params)?'':' disabled')+'>Clear all</button></div>'+
+    '<div class="fgroup"><label for="fq">Keyword</label><input class="input" id="fq" type="search" placeholder="Name or topic" value="'+esc(params.q||'')+'"></div>'+
+    '<div class="fgroup"><label for="fp">Pillar or cluster</label><select class="select" id="fp" data-k="pillar">'+opt('','All pillars and clusters',params.pillar||'')+pillars.map(function(p){return opt(p.code,p.name,params.pillar||'');}).join('')+'</select></div>'+
+    '<div class="fgroup"><label for="fa">Research area</label><select class="select" id="fa" data-k="area">'+opt('','All research areas',params.area||'')+IX.clusters.map(function(c){return opt(c,c,params.area||'');}).join('')+'</select></div>'+
+    '<div class="fgroup"><label for="fc">Research centre</label><select class="select" id="fc" data-k="centre">'+opt('','All research centres',params.centre||'')+D.centres.map(function(c){return opt(c.name,c.name,params.centre||'');}).join('')+'</select></div>'+
+    '<div class="fgroup"><label for="ft">Theme</label><select class="select" id="ft" data-k="theme">'+opt('','All themes',params.theme||'')+D.themes.map(function(t){return opt(t.id,t.name,params.theme||'');}).join('')+'</select></div>'+
+    '<p class="small muted" style="margin:0">Research areas are the areas listed on each researcher\u2019s SUTD profile.</p></aside>';
+  var chips='';
+  var labels={q:function(x){return 'Keyword: '+x;},pillar:function(x){return pillarName(x);},area:function(x){return x;},centre:function(x){return x;},theme:function(x){return (IX.T[x]||{}).name||x;},subject:function(x){return (IX.S[x]||{}).name||x;}};
+  Object.keys(labels).forEach(function(k){if(params[k])chips+='<a class="pill on" href="'+hashWith(params,(function(){var o={};o[k]='';return o;})())+'" title="Remove this filter">'+esc(labels[k](params[k]))+' <span class="n" aria-hidden="true">\u2715</span><span style="position:absolute;left:-9999px">Remove</span></a>';});
+  var shown=list.slice(0,STATE.dirShown);
+  var body='<div class="toolbar"><span class="count">'+(list.length===D.researchers.length?'All '+plural(list.length,'researcher'):plural(list.length,'researcher')+' match')+'</span></div>'+
+    (chips?'<div class="active-f">'+chips+'</div>':'');
+  if(!list.length) body+='<div class="state"><b>No researchers match these filters</b><span>Try removing a filter or using a broader keyword.</span><button class="btn" id="clearAll2">Clear all filters</button></div>';
+  else {body+='<div class="grid">'+shown.map(personCard).join('')+'</div>';if(list.length>shown.length)body+='<div class="more"><button class="btn" id="moreBtn">Show more researchers ('+(list.length-shown.length)+' remaining)</button></div>';}
+  v.innerHTML='<div class="wrap page">'+ehead('explore')+etabs('explore','researchers')+'<p class="lede">Browse SUTD faculty and filter by pillar, research area, research centre or theme. Select a researcher to see their subjects, collaborators and recent publications.</p><div class="dir"><div class="fbtnrow"><button class="btn fbtn" id="fToggle" aria-expanded="false" aria-controls="filters">Show filters</button>'+(hasFilters(params)?'<button class="linkbtn fbtn" id="clearAll3">Clear all filters</button>':'')+'</div>'+f+'<div>'+body+'</div></div></div>';
+  Array.prototype.forEach.call(v.querySelectorAll('select[data-k]'),function(s){s.addEventListener('change',function(){var o={};o[s.getAttribute('data-k')]=s.value;STATE.dirShown=48;STATE.keepScroll=true;go(hashWith(params,o));});});
+  var fq=$('#fq'),t=null;fq.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){STATE.dirShown=48;STATE.keepScroll=true;go(hashWith(params,{q:fq.value.trim()}));setTimeout(function(){var n=$('#fq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},0);},350);});
+  function clear(){STATE.dirShown=48;go('#/explore/researchers');}
+  $('#clearAll').addEventListener('click',clear);if($('#clearAll2'))$('#clearAll2').addEventListener('click',clear);if($('#clearAll3'))$('#clearAll3').addEventListener('click',clear);
+  if($('#moreBtn'))$('#moreBtn').addEventListener('click',function(){STATE.dirShown+=48;STATE.keepScroll=true;var y=window.scrollY;renderDirectory(v,params);window.scrollTo(0,y);});
+  $('#fToggle').addEventListener('click',function(){var o=$('#filters').classList.toggle('open');this.textContent=o?'Hide filters':'Show filters';this.setAttribute('aria-expanded',o?'true':'false');});
+}
+function hasFilters(p){return ['q','pillar','area','centre','theme','subject'].some(function(k){return p[k];});}
+
+
+
+function scholarProfile(v){
+  var s=String(v==null?'':v).trim();
+  if(!s)return '';
+  var m=s.match(/[?&]user=([A-Za-z0-9_-]+)/);
+  if(m)return /scholar\.google\./i.test(s)?'https://scholar.google.com/citations?user='+m[1]:'';
+  if(/^https?:/i.test(s))return '';
+  if(/^[A-Za-z0-9_-]{8,20}$/.test(s)&&/[A-Za-z]/.test(s))return 'https://scholar.google.com/citations?user='+s;
+  return '';
+}
+function scholarLink(r){
+  var direct=scholarProfile(r.scholar);
+  var url=direct||('https://scholar.google.com/citations?view_op=search_authors&mauthors='+enc((r.name||'')+' SUTD'));
+  return '<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+(direct?'Google Scholar':'Search Google Scholar')+'</a>';
+}
+
+function renderResearcher(v,r){
+  var links=IX.sByR[r.id],co=IX.coByR[r.id],papers=IX.pByR[r.id].slice().sort(function(a,b){return (b.year||0)-(a.year||0)||(b.cites||0)-(a.cites||0);});
+  var h='<div class="wrap page">'+crumbs([['Explore','#/explore'],['Researchers','#/explore/researchers'],[r.name]])+
+    '<div class="phead"><span class="avatar lg">'+esc(initials(r.name))+'</span><div style="min-width:0"><h1 class="title">'+esc(r.name)+'</h1>'+
+    '<p class="sub">'+esc(r.title||'')+'</p>'+(r.roles.length?'<div class="roles">'+esc(r.roles.join('; '))+'</div>':'')+
+    '<div class="actions"><a class="btn primary" href="'+esc(r.portal)+'" target="_blank" rel="noopener">'+(r.portalConfirmed?'Research Portal profile':'Search the Research Portal')+'</a>'+
+    (r.sutdProfile?'<a class="btn" href="'+esc(r.sutdProfile)+'" target="_blank" rel="noopener">SUTD profile</a>':'')+
+    (r.openalex?'<a class="btn" href="'+esc(r.openalex)+'" target="_blank" rel="noopener">OpenAlex record</a>':'')+
+    scholarLink(r)+'</div>'+
+    (!r.portalConfirmed?'<div class="note">We could not find a Research Portal profile for this researcher, so the button above opens a search of the portal instead.</div>':'')+
+    (r.openalexNote?'<div class="note">'+esc(r.openalexNote)+'</div>':'')+
+    '</div></div><div class="detail"><div class="stack">';
+  
+  h+='<section class="panel"><h2 class="sec">Subjects</h2>';
+  if(links.length){h+='<div>';links.forEach(function(l){var s=IX.S[l.s];if(!s)return;var ev=evidence(l);
+      h+='<div class="subrow"><span class="dot" style="background:'+colourOf(s.id)+'"></span><div><a class="s" href="#/subject/'+enc(s.id)+'">'+esc(s.name)+'</a><div class="e">'+esc(ev)+'</div></div></div>';});h+='</div>';}
+  else h+='<p class="muted small" style="margin:0">No subjects have been recorded for this researcher yet.</p>';
+  h+='</section>';
+  
+  h+='<section class="panel"><h2 class="sec">Knowledge network</h2><p class="small muted" style="margin:-4px 0 12px">This researcher, their subjects and their co-authors at SUTD. Select any circle to open it.</p><div class="net" id="net"></div></section>';
+  
+  h+='<section class="panel"><h2 class="sec">Selected publications</h2>';
+  if(papers.length){papers.forEach(function(p){h+=paperHtml(p);});
+    h+='<p class="small muted" style="margin:12px 0 0">Up to ten publications are shown: the most cited and the most recent. The Research Portal lists the full record.</p>';}
+  else h+='<p class="muted small" style="margin:0">No publications were found in the sources used. Please see the Research Portal for this researcher\u2019s outputs.</p>';
+  h+='</section></div><div class="stack">';
+  
+  h+='<section class="panel"><h2 class="sec">Affiliations</h2><dl class="kv">'+
+    '<dt>Pillar or cluster</dt><dd>'+(r.pillars.length?r.pillars.map(function(p){return '<a href="#/explore/researchers?pillar='+enc(p)+'">'+esc(pillarName(p))+'</a>';}).join('<br>'):'<span class="muted">Not listed</span>')+'</dd>'+
+    '<dt>Research centre</dt><dd>'+(r.centres.length?r.centres.map(function(c){return '<a href="#/centre/'+enc(c)+'">'+esc(c)+'</a>';}).join('<br>'):'<span class="muted">Not listed</span>')+'</dd>'+
+    '<dt>Research areas</dt><dd>'+(r.clusters.length?r.clusters.map(function(c){return '<a href="#/explore/researchers?area='+enc(c)+'">'+esc(c)+'</a>';}).join('<br>'):'<span class="muted">Not listed</span>')+'</dd>'+
+    (r.interests.length?'<dt>Interests</dt><dd>'+esc(r.interests.join(', '))+'</dd>':'')+'</dl></section>';
+  h+='<section class="panel"><h2 class="sec">Collaborators at SUTD</h2>';
+  if(co.length){h+='<div class="list">';co.slice(0,10).forEach(function(c){var o=IX.R[c.id];if(!o)return;h+='<a href="#/researcher/'+enc(o.id)+'"><span class="avatar" style="width:28px;height:28px;font-size:11px">'+esc(initials(o.name))+'</span><span class="t">'+esc(o.name)+'</span><span class="r">'+plural(c.n,'shared paper')+'</span></a>';});h+='</div>';}
+  else h+='<p class="muted small" style="margin:0">No co-authored publications with other SUTD faculty were found since 2021.</p>';
+  h+='</section>';
+  var pl=(IX.plByR[r.id]||[]).slice(0,6);
+  if(pl.length)h+='<section class="panel"><h2 class="sec">International partner institutions</h2><div class="list">'+pl.map(function(x){var p=IX.PT[x.p];return '<a href="#/partner/'+enc(p.id)+'"><span class="t">'+esc(p.name)+'</span><span class="r">'+esc(cname(p.country))+', '+x.n+'</span></a>';}).join('')+'</div><p class="small muted" style="margin:10px 0 0">Shared publications since 2021, from OpenAlex.</p></section>';
+  else if(r.external.length)h+='<section class="panel"><h2 class="sec">Frequent partner institutions</h2><div class="list">'+r.external.map(function(x){return '<div class="row"><span class="t" style="color:var(--text2)">'+esc(x)+'</span></div>';}).join('')+'</div></section>';
+  h+='</div></div></div>';
+  v.innerHTML=h;
+  
+  var nodes=[{id:'r:'+r.id,label:r.name,kind:'r',focus:true}],edges=[];
+  links.forEach(function(l){if(IX.S[l.s]){nodes.push({id:'s:'+l.s,label:IX.S[l.s].name,kind:'s',colour:colourOf(l.s)});edges.push(['r:'+r.id,'s:'+l.s]);}});
+  co.slice(0,14).forEach(function(c){var o=IX.R[c.id];if(!o)return;nodes.push({id:'r:'+o.id,label:o.name,kind:'r',w:c.n});edges.push(['r:'+r.id,'r:'+o.id,'co']);
+    IX.sByR[o.id].forEach(function(l){if(links.some(function(x){return x.s===l.s;}))edges.push(['r:'+o.id,'s:'+l.s]);});});
+  drawNet($('#net'),nodes,edges,{height:380});
+}
+function evidence(l){
+  var out=[];
+  if(l.source==='Profile'||l.source==='Both')out.push('Mentioned in the SUTD profile.');
+  if(l.paperCount){var s=plural(l.paperCount,'publication')+' since 2021';if(l.paperTopics.length)s+=', on topics such as '+listJoin(l.paperTopics.slice(0,2));out.push(s+'.');}
+  return out.join(' ');
+}
+function paperHtml(p){
+  var url=p.doi||p.portal;var meta=[];if(p.year)meta.push(p.year);if(p.cites!=null)meta.push(plural(p.cites,'citation'));
+  var s=p.subjects&&p.subjects[0]&&IX.S[p.subjects[0]];
+  return '<div class="paper">'+(url?'<a class="pt" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>':'<div class="pt">'+esc(p.title)+'</div>')+
+    '<div class="pm">'+(meta.length?'<span>'+esc(meta.join(', '))+'</span>':'')+(s?'<a href="#/subject/'+enc(s.id)+'"><span class="dot" style="background:'+colourOf(s.id)+';width:6px;height:6px;margin-right:6px;vertical-align:1px"></span>'+esc(s.name)+'</a>':'')+
+    (p.portal?'<a href="'+esc(p.portal)+'" target="_blank" rel="noopener">Research Portal record</a>':'')+'</div></div>';
+}
+
+
+function etabs(eKey,active){
+  var sets={explore:[['Subjects','#/explore','subjects'],['Researchers','#/explore/researchers','researchers'],['Research centres','#/explore/centres','centres']],
+    experiment:[['Compare two subjects','#/experiment','compare'],['Network map','#/experiment/network','network']]};
+  var list=sets[eKey];if(!list)return '';
+  return '<nav class="tabs" aria-label="'+efind(eKey).name+' sections" style="--c:'+efind(eKey).colour+'">'+list.map(function(t){var on=t[2]===active;return '<a href="'+t[1]+'"'+(on?' class="active" aria-current="page"':'')+'>'+t[0]+'</a>';}).join('')+'</nav>';
+}
+function ehead(key,extra){
+  var e=efind(key);
+  return '<div class="ehead" style="--c:'+e.colour+'"><div class="eover"><i class="dot" style="background:'+e.colour+'"></i>The DIVE journey</div><h1 class="title">'+e.name+'</h1><p class="lede" style="margin-bottom:'+(extra?'16px':'24px')+'">'+e.tag+'</p>'+(extra||'')+'</div>';
+}
+function nextStop(key){
+  var i=0;E4.forEach(function(e,j){if(e.key===key)i=j;});
+  var n=E4[i+1];
+  var h='<div class="nextstop">';
+  if(n)h+='<span class="small muted">Next stop</span><a class="pill" href="'+n.href+'" style="--c:'+n.colour+'"><span class="dot" style="background:'+n.colour+'"></span>'+n.name+': '+n.tag.replace(/\.$/,'')+arrowRight()+'</a>';
+  else h+='<span class="small muted">End of the line</span><a class="pill" href="#/explore/researchers">Browse all researchers'+arrowRight()+'</a>';
+  return h+'</div>';
+}
+function surprise(){
+  var ss=D.subjects.filter(function(s){return IX.rByS[s.id].length>0;}),rs=D.researchers.filter(function(r){return IX.sByR[r.id].length>0;});
+  if(Math.random()<0.5)go('#/subject/'+enc(ss[Math.floor(Math.random()*ss.length)].id));
+  else go('#/researcher/'+enc(rs[Math.floor(Math.random()*rs.length)].id));
+}
+function shortEv(l){
+  var out=[];if(l.source==='Profile'||l.source==='Both')out.push('SUTD profile');
+  if(l.paperCount)out.push(plural(l.paperCount,'publication'));
+  return out.join(' and ');
+}
+
+
+function renderExplore(v){
+  var h='<div class="wrap page">'+ehead('explore')+etabs('explore','subjects')+
+    '<div class="actions" style="margin:0 0 28px"><button class="btn primary" type="button" data-act="surprise">Surprise me</button><a class="btn" href="#/experiment/network">See how subjects connect</a></div>'+
+    '<p class="lede" style="margin-bottom:20px">Subjects are grouped into six themes. They are drawn from researchers\u2019 SUTD profiles and from the topics of their publications. Select a subject to see the researchers linked to it and their network. The number beside each subject is the number of linked researchers.</p>'+
+    '<div style="max-width:420px;margin-bottom:28px"><input class="input" id="sq" type="search" placeholder="Filter subjects" aria-label="Filter subjects"></div><div class="themes" id="themes"></div>'+nextStop('explore')+'</div>';
+  v.innerHTML=h;
+  function draw(q){
+    var n=norm(q),out='';
+    D.themes.forEach(function(t){
+      var ss=(IX.sByT[t.id]||[]).filter(function(s){return !n||norm(s.name).indexOf(n)>=0;}).sort(function(a,b){return IX.rByS[b.id].length-IX.rByS[a.id].length;});
+      if(!ss.length)return;
+      out+='<section><div class="theme-h"><span class="dot" style="background:'+t.colour+'"></span><h3>'+esc(t.name)+'</h3></div><p class="theme-d">'+esc(t.description)+'.</p><div class="pills">'+
+        ss.map(function(s){return '<a class="pill" href="#/subject/'+enc(s.id)+'">'+esc(s.name)+' <span class="n">'+IX.rByS[s.id].length+'</span></a>';}).join('')+'</div></section>';
+    });
+    $('#themes').innerHTML=out||'<div class="state"><b>No subjects match \u201C'+esc(q)+'\u201D</b><span>Try a shorter word, or clear the box to see every subject.</span></div>';
+  }
+  draw('');
+  $('#sq').addEventListener('input',function(){draw(this.value);});
+}
+
+
+function subjectOptions(cur){
+  var h='<option value="">Choose a subject</option>';
+  D.themes.forEach(function(t){h+='<optgroup label="'+esc(t.name)+'">'+(IX.sByT[t.id]||[]).filter(function(s){return IX.rByS[s.id].length;}).slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===cur?' selected':'')+'>'+esc(s.name)+' ('+IX.rByS[s.id].length+')</option>';}).join('')+'</optgroup>';});
+  return h;
+}
+function popularPairs(){
+  if(IX.pairs)return IX.pairs;
+  var pair={};
+  D.researchers.forEach(function(r){var ss=IX.sByR[r.id].map(function(l){return l.s;});for(var i=0;i<ss.length;i++)for(var j=i+1;j<ss.length;j++){var k=ss[i]<ss[j]?ss[i]+'|'+ss[j]:ss[j]+'|'+ss[i];pair[k]=(pair[k]||0)+1;}});
+  IX.pairs=Object.keys(pair).map(function(k){var p=k.split('|');return {a:p[0],b:p[1],n:pair[k]};}).filter(function(x){return IX.S[x.a]&&IX.S[x.b];}).sort(function(x,y){return y.n-x.n;});
+  return IX.pairs;
+}
+function renderExperiment(v,params){
+  var a=IX.S[params.a]?params.a:'',b=IX.S[params.b]?params.b:'';
+  var h='<div class="wrap page">'+ehead('experiment')+etabs('experiment','compare')+
+    '<p class="lede" style="margin-bottom:20px">Choose two subjects to see the researchers who work across both of them. This is a good way to find people for projects that cross disciplines.</p>'+
+    '<div class="pair"><div class="fgroup"><label for="xa">First subject</label><select class="select" id="xa">'+subjectOptions(a)+'</select></div>'+
+    '<div class="fgroup"><label for="xb">Second subject</label><select class="select" id="xb">'+subjectOptions(b)+'</select></div>'+
+    '<div class="pairbtn"><button class="btn" type="button" id="xgo">Show researchers</button></div></div>';
+  var pp=popularPairs().slice(0,5);
+  if(pp.length)h+='<div class="combos"><span class="small muted">Combinations that several researchers share</span><div class="pills" style="margin-top:8px">'+pp.map(function(x){return '<a class="pill" href="#/experiment?a='+enc(x.a)+'&b='+enc(x.b)+'">'+esc(IX.S[x.a].name)+' and '+esc(IX.S[x.b].name)+' <span class="n">'+x.n+'</span></a>';}).join('')+'</div></div>';
+  if(!a||!b){
+    h+='<div class="hint" style="margin-top:28px">Please choose a first and a second subject above, or select one of the combinations. The researchers who work on both appear here, together with a small network that shows how they connect.</div>';
+  } else if(a===b){
+    h+='<div class="state"><b>Please choose two different subjects</b><span>Both boxes currently show the same subject.</span></div>';
+  } else {
+    var A=IX.S[a],B=IX.S[b],la={},lb={};
+    IX.rByS[a].forEach(function(l){la[l.r]=l;});IX.rByS[b].forEach(function(l){lb[l.r]=l;});
+    var common=Object.keys(la).filter(function(r){return lb[r];}).sort(function(x,y){return (lb[y].paperCount+la[y].paperCount)-(lb[x].paperCount+la[x].paperCount);});
+    h+='<div class="resline"><h2 class="sec" style="margin:0">'+(common.length?plural(common.length,'researcher')+' work across both subjects':'No researcher is linked to both subjects')+'</h2></div>';
+    h+='<section class="panel" style="margin:12px 0 20px"><h2 class="sec">Shared network</h2><p class="small muted" style="margin:-4px 0 12px">The two subjects'+(common.length?', the researchers who work across both':'')+(common.length&&common.length<4?' and the main researchers of each subject':'')+'. Select any circle to open it.</p><div class="net" id="net"></div></section><div class="stack">';
+    if(common.length){
+      h+='<div class="grid one">'+common.map(function(id){var r=IX.R[id];return '<a class="card" href="#/researcher/'+enc(id)+'"><div class="person"><span class="avatar">'+esc(initials(r.name))+'</span><div style="min-width:0"><div class="nm">'+esc(r.name)+'</div><div class="tt">'+esc(r.title||'')+'</div></div></div>'+
+        '<div class="evl"><span><i class="dot" style="background:'+colourOf(a)+'"></i><b>'+esc(A.name)+'</b>: '+esc(shortEv(la[id]))+'</span><span><i class="dot" style="background:'+colourOf(b)+'"></i><b>'+esc(B.name)+'</b>: '+esc(shortEv(lb[id]))+'</span></div></a>';}).join('')+'</div>';
+    } else {
+      var bridges=D.collaborations.filter(function(c){return (la[c.a]&&lb[c.b])||(la[c.b]&&lb[c.a]);}).sort(function(x,y){return y.papers-x.papers;});
+      h+='<section class="panel"><h2 class="sec">Researchers who have co-authored across the two subjects</h2>';
+      if(bridges.length){h+='<div class="list">'+bridges.slice(0,10).map(function(c){var x=IX.R[la[c.a]?c.a:c.b],y=IX.R[la[c.a]?c.b:c.a];return '<div class="row"><span class="t"><a href="#/researcher/'+enc(x.id)+'">'+esc(x.name)+'</a> ('+esc(A.name)+') and <a href="#/researcher/'+enc(y.id)+'">'+esc(y.name)+'</a> ('+esc(B.name)+')</span><span class="r">'+plural(c.papers,'shared paper')+'</span></div>';}).join('')+'</div>';}
+      else h+='<p class="muted small" style="margin:0">No co-authored publications between the researchers of these two subjects were found since 2021. Try a neighbouring subject, or open each subject to see its experts.</p>';
+      h+='</section>';
+    }
+    h+='</div>';
+    h+=nextStop('experiment')+'</div>';
+    v.innerHTML=h;wireExperiment();
+    var narrow=($('#net').clientWidth||800)<560,cap=narrow?10:14;
+    var nodes=[{id:'s:'+a,label:A.name,kind:'s',colour:colourOf(a),focus:true,side:'A',below:true,bAnchor:'start'},{id:'s:'+b,label:B.name,kind:'s',colour:colourOf(b),focus:true,side:'B',below:true,bAnchor:'end'}],edges=[],inSet={};
+    common.slice(0,cap).forEach(function(id){nodes.push({id:'r:'+id,label:IX.R[id].name,kind:'r',side:'M'});edges.push(['s:'+a,'r:'+id]);edges.push(['s:'+b,'r:'+id]);inSet[id]=1;});
+    if(common.length<4&&!narrow){
+      Object.keys(la).filter(function(r){return !lb[r];}).sort(function(x,y){return la[y].paperCount-la[x].paperCount;}).slice(0,6).forEach(function(id){nodes.push({id:'r:'+id,label:IX.R[id].name,kind:'r',side:'a'});edges.push(['s:'+a,'r:'+id]);inSet[id]=1;});
+      Object.keys(lb).filter(function(r){return !la[r];}).sort(function(x,y){return lb[y].paperCount-lb[x].paperCount;}).slice(0,6).forEach(function(id){nodes.push({id:'r:'+id,label:IX.R[id].name,kind:'r',side:'b'});edges.push(['s:'+b,'r:'+id]);inSet[id]=1;});
+    }
+    D.collaborations.forEach(function(c){if(inSet[c.a]&&inSet[c.b])edges.push(['r:'+c.a,'r:'+c.b,'co']);});
+    drawNet($('#net'),nodes,edges,{height:Math.max(300,Math.min(440,cap>10?70+Math.min(common.length,cap)*22:340)),bridge:true});
+    return;
+  }
+  h+=nextStop('experiment')+'</div>';
+  v.innerHTML=h;wireExperiment();
+}
+function wireExperiment(){
+  function go2(){var a=$('#xa').value,b=$('#xb').value;go('#/experiment'+((a||b)?'?a='+enc(a)+'&b='+enc(b):''));}
+  $('#xa').addEventListener('change',go2);$('#xb').addEventListener('change',go2);$('#xgo').addEventListener('click',go2);
+}
+
+
+function renderExpose(v,params){
+  var all=D.partners||[],cc={};all.forEach(function(p){cc[p.country]=(cc[p.country]||0)+1;});
+  var codes=Object.keys(cc).sort(function(x,y){return cc[y]-cc[x]||cname(x).localeCompare(cname(y));});
+  var q=norm(params.q||'').trim();
+  var list=all.filter(function(p){return (!params.country||p.country===params.country)&&(!q||norm(p.name).indexOf(q)>=0);});
+  function opt(val,label,cur){return '<option value="'+esc(val)+'"'+(val===cur?' selected':'')+'>'+esc(label)+'</option>';}
+  var h='<div class="wrap page">'+ehead('expose')+
+    '<p class="lede" style="margin-bottom:20px">International institutions outside Singapore whose researchers have co-authored publications with SUTD researchers since 2021, ranked by the number of shared publications. Select an institution to see which SUTD researchers work with it.</p>'+
+    '<div class="stat3"><div><b>'+all.length+'</b><span>international partner institutions</span></div><div><b>'+codes.length+'</b><span>countries and regions</span></div><div><b>'+(all.length?all[0].papers:0)+'</b><span>shared publications with the top partner</span></div></div>'+
+    '<div class="xfilters"><div class="fgroup"><label for="xc">Country or region</label><select class="select" id="xc">'+opt('','All countries and regions ('+codes.length+')',params.country||'')+codes.map(function(c){return opt(c,cname(c)+' ('+cc[c]+')',params.country||'');}).join('')+'</select></div>'+
+    '<div class="fgroup"><label for="xq">Institution name</label><input class="input" id="xq" type="search" placeholder="For example, Zhejiang" value="'+esc(params.q||'')+'"></div>'+
+    '<div class="fgroup"><label>&nbsp;</label><button class="linkbtn" id="xclear"'+((params.country||params.q)?'':' disabled')+'>Clear all</button></div></div>';
+  h+='<div class="toolbar"><span class="count">'+(list.length===all.length?'All '+plural(list.length,'institution'):plural(list.length,'institution')+' match')+', ranked by shared publications</span></div>';
+  if(!list.length)h+='<div class="state"><b>No institutions match these filters</b><span>Try another country or a shorter name.</span><button class="btn" id="xclear2">Clear all filters</button></div>';
+  else{
+    h+='<div class="plist">'+list.slice(0,STATE.exposeShown).map(function(p,i){
+      var ls=IX.plByP[p.id]||[],names=ls.slice(0,4).map(function(l){return '<a href="#/researcher/'+enc(l.r)+'">'+esc(IX.R[l.r].name)+'</a>';}).join(', ');
+      return '<div class="prow"><div class="rk">'+(i+1)+'</div><div class="pb"><a class="pn" href="#/partner/'+enc(p.id)+'">'+esc(p.name)+'</a><div class="pm2">'+esc(cname(p.country))+'</div><div class="pr">Works with '+plural(ls.length,'SUTD researcher')+': '+names+(ls.length>4?' and '+(ls.length-4)+' more':'')+'.</div></div><div class="pn2"><b>'+p.papers+'</b><span>'+(p.papers===1?'shared publication':'shared publications')+'</span></div></div>';}).join('')+'</div>';
+    if(list.length>STATE.exposeShown)h+='<div class="more"><button class="btn" id="xmore">Show more institutions ('+(list.length-STATE.exposeShown)+' remaining)</button></div>';
+  }
+  h+=nextStop('expose')+'</div>';
+  v.innerHTML=h;
+  function nav(o){var p={};['country','q'].forEach(function(k){p[k]=params[k];});Object.keys(o).forEach(function(k){p[k]=o[k];});var qs=Object.keys(p).filter(function(k){return p[k];}).map(function(k){return k+'='+enc(p[k]);}).join('&');STATE.keepScroll=true;go('#/expose'+(qs?'?'+qs:''));}
+  $('#xc').addEventListener('change',function(){nav({country:this.value});});
+  var t=null,xq=$('#xq');xq.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){nav({q:xq.value.trim()});setTimeout(function(){var n=$('#xq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},0);},350);});
+  function clr(){go('#/expose');}
+  $('#xclear').addEventListener('click',clr);if($('#xclear2'))$('#xclear2').addEventListener('click',clr);
+  if($('#xmore'))$('#xmore').addEventListener('click',function(){STATE.exposeShown+=25;var y=window.scrollY;renderExpose(v,params);window.scrollTo(0,y);});
+}
+function renderPartner(v,p){
+  var ls=IX.plByP[p.id]||[];
+  var h='<div class="wrap page">'+crumbs([['Expose','#/expose'],[p.name]])+
+    '<div class="phead"><div><div class="small muted" style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="dot" style="background:#ff9f1c"></span>International partner institution</div><h1 class="title">'+esc(p.name)+'</h1>'+
+    '<p class="sub">'+esc(cname(p.country))+'. '+plural(p.papers,'shared publication')+' with '+plural(ls.length,'SUTD researcher')+' since 2021.</p>'+
+    '<div class="actions"><a class="btn" href="#/expose?country='+enc(p.country)+'">Other partners in '+esc(cname(p.country))+'</a></div></div></div>'+
+    '<div class="detail"><div class="stack"><section class="panel"><h2 class="sec">Network</h2><p class="small muted" style="margin:-4px 0 12px">The institution and the SUTD researchers who share publications with it. Select any circle to open it.</p><div class="net" id="net"></div></section></div>'+
+    '<div class="stack"><section class="panel"><h2 class="sec">SUTD researchers</h2><div class="list">'+ls.map(function(l){var r=IX.R[l.r];return '<a href="#/researcher/'+enc(r.id)+'"><span class="avatar" style="width:28px;height:28px;font-size:11px">'+esc(initials(r.name))+'</span><span class="t">'+esc(r.name)+'</span><span class="r">'+plural(l.n,'shared publication')+'</span></a>';}).join('')+'</div></section></div></div>'+
+    '<p class="small muted" style="margin:24px 0 0">Counts come from OpenAlex, for publications since 2021 with at most 40 authors. A researcher is not counted with an institution that they list as their own affiliation.</p></div>';
+  v.innerHTML=h;
+  var nodes=[{id:'p:'+p.id,label:p.name,kind:'s',colour:'#ff9f1c',focus:true}],edges=[];
+  ls.slice(0,40).forEach(function(l){nodes.push({id:'r:'+l.r,label:IX.R[l.r].name,kind:'r',w:l.n});edges.push(['p:'+p.id,'r:'+l.r]);});
+  D.collaborations.forEach(function(c){if(ls.some(function(l){return l.r===c.a;})&&ls.some(function(l){return l.r===c.b;}))edges.push(['r:'+c.a,'r:'+c.b,'co']);});
+  drawNet($('#net'),nodes,edges,{height:420,note:ls.length>40?'Showing 40 of '+ls.length+' researchers':''});
+}
+
+
+var STOP={};('a an and are as at be but by can do for from has have how i in into is it its me my of on or our so than that the their them then there these they this to up we what when where which who will with would you your want need like help new use using make get about across more most some such via been being could should also any all each other over under both own same very just project projects idea ideas challenge challenges looking find work works working based related support improve improving used reduce reduces reduced').split(' ').forEach(function(w){STOP[w]=1;});
+var SYN={ai:['artificial','intelligence'],ml:['machine','learning'],iot:['internet','things'],vr:['virtual','reality'],ar:['augmented','reality'],ev:['electric','vehicle'],evs:['electric','vehicle']};
+function stem(w){
+  if(w.length>3&&/ies$/.test(w))w=w.slice(0,-3)+'y';else if(w.length>3&&/s$/.test(w)&&!/ss$/.test(w))w=w.slice(0,-1);
+  if(w.length>5)w=w.replace(/(ing|ed)$/,'');
+  return w;
+}
+function tokSet(text){var o={m:{},a:[]};(norm(text).match(/[a-z0-9]+/g)||[]).forEach(function(w){if(STOP[w]||w.length<2)return;var s=stem(w);if(!o.m[s]){o.m[s]=1;o.a.push(s);}});return o;}
+function tokHit(set,q){
+  if(set.m[q])return true;
+  if(q.length>=5){for(var i=0;i<set.a.length;i++){var t=set.a[i];if(t.length>=5&&(t.indexOf(q)===0||q.indexOf(t)===0))return true;}}
+  return false;
+}
+function queryTokens(text){
+  var out=[],seen={};
+  (norm(text).match(/[a-z0-9]+/g)||[]).forEach(function(w){(SYN[w]||[w]).forEach(function(x){if(STOP[x]||x.length<2)return;var s=stem(x);if(!seen[s]){seen[s]=1;out.push({raw:x,s:s});}});});
+  return out;
+}
+function entFields(r){
+  if(r._ft)return r._ft;
+  var subj=IX.sByR[r.id].map(function(l){var s=IX.S[l.s];return {l:l,s:s,set:tokSet((s?s.name:'')+' '+l.paperTopics.join(' ')+' '+l.profilePhrases.join(' '))};});
+  r._ft={subj:subj,area:tokSet(r.clusters.join(' ')+' '+r.interests.join(' ')),areaText:r.clusters.concat(r.interests),papers:IX.pByR[r.id].map(function(p){return {p:p,set:tokSet(p.title)};}),bio:tokSet(r.bio||'')};
+  return r._ft;
+}
+function entMatch(q){
+  var qs=queryTokens(q);if(!qs.length)return {qs:qs,res:[],centres:[],subjects:[]};
+  var N=D.researchers.length,df={};qs.forEach(function(t){df[t.s]=0;});
+  var rows=D.researchers.map(function(r){
+    var f=entFields(r),hit={},why=[],score=0,matched={};
+    qs.forEach(function(t){
+      var inSub=[],inArea=false,inPapers=[],inBio=false;
+      f.subj.forEach(function(x){if(tokHit(x.set,t.s))inSub.push(x);});
+      if(tokHit(f.area,t.s))inArea=true;
+      f.papers.forEach(function(x){if(tokHit(x.set,t.s))inPapers.push(x.p);});
+      if(tokHit(f.bio,t.s))inBio=true;
+      if(inSub.length||inArea||inPapers.length||inBio){df[t.s]++;matched[t.s]={sub:inSub,area:inArea,papers:inPapers,bio:inBio};}
+    });
+    return {r:r,matched:matched};
+  });
+  var res=rows.map(function(o){
+    var score=0,subs={},areas={},papers={},bio=[],words=[];
+    qs.forEach(function(t){
+      var m=o.matched[t.s];if(!m)return;
+      var idf=Math.log(1+N/(1+df[t.s])),s=0;
+      if(m.sub.length){s+=4;m.sub.forEach(function(x){subs[x.l.s]=(subs[x.l.s]||0)+1+(x.l.source==='Both'?0.5:0);});}
+      if(m.area){s+=3;}
+      if(m.papers.length){s+=Math.min(3,m.papers.length*1.5);m.papers.forEach(function(p){papers[p.title]=p;});}
+      if(m.bio){s+=1.5;bio.push(t.raw);}
+      if(m.area)words.push(t.raw);
+      score+=s*idf;
+    });
+    var cover=Object.keys(o.matched).length/qs.length;
+    return {r:o.r,score:score*(0.5+cover),cover:cover,subs:subs,papers:papers,bio:bio,matchedWords:qs.filter(function(t){return o.matched[t.s];}).map(function(t){return t.raw;}),areaHit:qs.filter(function(t){return o.matched[t.s]&&o.matched[t.s].area;}).map(function(t){return t.raw;})};
+  }).filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score||norm(a.r.sortName).localeCompare(norm(b.r.sortName));});
+  if(res.length){var top=res[0].score;res=res.filter(function(x){return x.score>=top*0.2;}).slice(0,24);}
+  var byId={};res.forEach(function(x){byId[x.r.id]=x;});
+  var centres=D.centres.map(function(c){
+    var ms=(IX.rByC[c.name]||[]).map(function(r){return byId[r.id];}).filter(Boolean);
+    return {c:c,ms:ms,score:ms.reduce(function(s,x){return s+x.score;},0)};
+  }).filter(function(x){return x.ms.length;}).sort(function(a,b){return b.score-a.score;}).slice(0,3);
+  var subjects=D.subjects.map(function(s){var set=tokSet(s.name);var n=0;qs.forEach(function(t){if(tokHit(set,t.s))n++;});return {s:s,n:n};}).filter(function(x){return x.n>0;}).sort(function(a,b){return b.n-a.n||IX.rByS[b.s.id].length-IX.rByS[a.s.id].length;}).slice(0,6);
+  return {qs:qs,res:res,centres:centres,subjects:subjects};
+}
+function renderEnterprise(v,params){
+  var q=(params.q||'').trim();
+  var examples=['Wireless communication for drones','Robots that help older adults','Low-carbon urban transport','Teaching programming with artificial intelligence'];
+  var h='<div class="wrap page">'+ehead('enterprise')+
+    '<p class="lede" style="margin-bottom:20px">Describe a project idea or challenge in plain words. We will suggest SUTD researchers and research centres whose subjects, research areas, biographies and publication titles match, and explain why each one matched.</p>'+
+    '<div class="idea"><label for="eq" class="small muted">Your project idea or challenge</label><textarea id="eq" rows="3" placeholder="For example: we want to reduce the energy used to cool tall buildings in the tropics">'+esc(q)+'</textarea>'+
+    '<div class="ideaact"><button class="btn primary" type="button" id="eGo">Find experts and centres</button>'+(q?'<button class="linkbtn" type="button" id="eClear">Clear</button>':'')+'</div></div>';
+  if(!q){
+    h+='<div class="combos"><span class="small muted">Examples you can try</span><div class="pills" style="margin-top:8px">'+examples.map(function(x){return '<a class="pill" href="#/enterprise?q='+enc(x)+'">'+esc(x)+'</a>';}).join('')+'</div></div>'+
+      '<div class="hint" style="margin-top:28px">Write one or two sentences about what you want to achieve. Specific words work best, such as \u201Cwireless\u201D, \u201Cbuilding energy\u201D or \u201Cdementia\u201D. Suggestions are found by matching your words against the data in this directory, so nothing is invented.</div>';
+  } else {
+    var m=entMatch(q);
+    if(!m.qs.length)h+='<div class="state"><b>Please add a few more words</b><span>Your description only contained very common words. Try naming a topic or a technology.</span></div>';
+    else if(!m.res.length)h+='<div class="state"><b>No suggestions for this description</b><span>None of the subjects, research areas, biographies or publication titles match these words. Try different words, or browse the subjects.</span><a class="btn" href="#/explore">Browse subjects</a></div>';
+    else {
+      h+='<div class="resline"><h2 class="sec" style="margin:0">Suggestions for your idea</h2><p class="small muted" style="margin:4px 0 0">We looked for: '+esc(m.qs.map(function(t){return t.raw;}).join(', '))+'.</p></div><div class="detail" style="margin-top:16px"><div class="stack"><div class="eres">';
+      m.res.slice(0,STATE.entShown).forEach(function(x){
+        var r=x.r,why=[];
+        var sk=Object.keys(x.subs).sort(function(a,b){return x.subs[b]-x.subs[a];}).slice(0,2);
+        sk.forEach(function(k){if(IX.S[k])why.push('Subject: <a href="#/subject/'+enc(k)+'">'+esc(IX.S[k].name)+'</a>');});
+        if(x.areaHit.length){var ar=r.clusters.concat(r.interests).filter(function(a){var st=tokSet(a);return x.areaHit.some(function(w){return tokHit(st,stem(w));});}).slice(0,2);if(ar.length)why.push('Research area listed on the SUTD profile: '+esc(ar.join(', ')));}
+        Object.keys(x.papers).slice(0,2).forEach(function(t){var p=x.papers[t];why.push('Publication: \u201C'+esc(p.title.length>110?p.title.slice(0,107)+'\u2026':p.title)+'\u201D'+(p.year?' ('+p.year+')':''));});
+        if(x.bio.length)why.push('The SUTD profile biography mentions: '+esc(x.bio.filter(function(w,i,a){return a.indexOf(w)===i;}).join(', ')));
+        h+='<article class="card result"><a class="person" href="#/researcher/'+enc(r.id)+'"><span class="avatar">'+esc(initials(r.name))+'</span><div style="min-width:0"><div class="nm">'+esc(r.name)+'</div><div class="tt">'+esc(r.title||'')+(r.pillars.length?', '+esc(r.pillars.map(pillarName).join(' and ')):'')+'</div></div></a>'+
+          '<div class="small muted" style="margin-top:2px">Matches '+x.matchedWords.length+' of '+m.qs.length+' key '+(m.qs.length===1?'word':'words')+': '+esc(x.matchedWords.join(', '))+'</div><ul class="why">'+why.map(function(w){return '<li>'+w+'</li>';}).join('')+'</ul></article>';
+      });
+      h+='</div>';
+      if(m.res.length>STATE.entShown)h+='<div class="more"><button class="btn" id="eMore">Show more experts ('+(m.res.length-STATE.entShown)+' remaining)</button></div>';
+      h+='</div><div class="stack">';
+      if(m.centres.length){h+='<section class="panel"><h2 class="sec">Suggested research centres</h2><div class="list">'+m.centres.map(function(c){return '<div class="row" style="align-items:flex-start;flex-direction:column;gap:2px"><a class="t" href="#/centre/'+enc(c.c.name)+'">'+esc(c.c.name)+'</a><span class="small muted">'+plural(c.ms.length,'researcher')+' from this centre match: '+esc(listJoin(c.ms.slice(0,3).map(function(x){return x.r.name;})))+(c.ms.length>3?' and '+(c.ms.length-3)+' more':'')+'.</span></div>';}).join('')+'</div></section>';}
+      else h+='<section class="panel"><h2 class="sec">Suggested research centres</h2><p class="small muted" style="margin:0">None of the suggested researchers list a research centre on their SUTD profile.</p></section>';
+      if(m.subjects.length)h+='<section class="panel"><h2 class="sec">Related subjects</h2><div class="pills">'+m.subjects.map(function(x){return '<a class="pill" href="#/subject/'+enc(x.s.id)+'"><span class="dot" style="background:'+colourOf(x.s.id)+'"></span>'+esc(x.s.name)+'</a>';}).join('')+'</div></section>';
+      h+='<section class="panel"><h2 class="sec">How suggestions are made</h2><p class="small" style="margin:0;color:var(--text2)">Your words are matched against each researcher\u2019s linked subjects, the research areas on their SUTD profile, the titles of their listed publications and their profile biography. Rarer words count for more. This is keyword matching rather than a judgement of expertise, so please read the reasons and check the profile before making contact.</p></section></div></div>';
+    }
+  }
+  h+=nextStop('enterprise')+'</div>';
+  v.innerHTML=h;
+  function submit(){var t=$('#eq').value.trim();go(t?'#/enterprise?q='+enc(t):'#/enterprise');}
+  $('#eGo').addEventListener('click',submit);
+  $('#eq').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit();}});
+  if($('#eClear'))$('#eClear').addEventListener('click',function(){go('#/enterprise');});
+  if($('#eMore'))$('#eMore').addEventListener('click',function(){STATE.entShown+=8;var y=window.scrollY;renderEnterprise(v,params);window.scrollTo(0,y);});
+}
+
+function renderSubject(v,s){
+  var t=IX.T[s.theme]||{name:'',colour:'#888'};
+  var ls=IX.rByS[s.id].slice().sort(function(a,b){var w={Both:2,Papers:1,Profile:0};return (w[b.source]-w[a.source])||(b.paperCount-a.paperCount);});
+  var ids={};ls.forEach(function(l){ids[l.r]=1;});
+  var papers=D.papers.filter(function(p){return p.subjects.indexOf(s.id)>=0&&ids[p.r];});
+  var seen={};papers=papers.filter(function(p){var k=p.doi||p.title;if(seen[k])return false;seen[k]=1;return true;}).sort(function(a,b){return (b.cites||0)-(a.cites||0);}).slice(0,6);
+  var rel={};ls.forEach(function(l){IX.sByR[l.r].forEach(function(x){if(x.s!==s.id)rel[x.s]=(rel[x.s]||0)+1;});});
+  var relList=Object.keys(rel).filter(function(k){return IX.S[k];}).sort(function(a,b){return rel[b]-rel[a];}).slice(0,8);
+  var h='<div class="wrap page">'+crumbs([['Explore','#/explore'],['Subjects','#/explore'],[s.name]])+
+    '<div class="phead"><div><div class="small muted" style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="dot" style="background:'+t.colour+'"></span>'+esc(t.name)+'</div><h1 class="title">'+esc(s.name)+'</h1>'+
+    '<p class="sub">'+plural(ls.length,'researcher')+' linked to this subject</p>'+
+    '<div class="actions"><a class="btn" href="#/explore/researchers?subject='+enc(s.id)+'">View as a filtered list</a><a class="btn" href="#/experiment/network?subject='+enc(s.id)+'">Open in the network view</a></div></div></div>'+
+    '<div class="detail"><div class="stack"><section class="panel"><h2 class="sec">Knowledge network</h2><p class="small muted" style="margin:-4px 0 12px">The subject, its researchers and the co-authorship links between them. Select any circle to open it.</p><div class="net" id="net"></div></section>'+
+    '<section class="panel"><h2 class="sec">Researchers</h2>';
+  if(ls.length){h+='<div class="grid">';ls.forEach(function(l){var r=IX.R[l.r];if(!r)return;h+='<a class="card" href="#/researcher/'+enc(r.id)+'"><div class="person"><span class="avatar">'+esc(initials(r.name))+'</span><div style="min-width:0"><div class="nm">'+esc(r.name)+'</div><div class="tt">'+esc(r.title||'')+'</div></div></div><div class="foot"><span class="tag">'+esc(SRC_LABEL[l.source])+'</span>'+(l.paperCount?'<span class="tag">'+plural(l.paperCount,'publication')+'</span>':'')+'</div></a>';});h+='</div>';}
+  else h+='<p class="muted small">No researchers are linked to this subject yet.</p>';
+  h+='</section></div><div class="stack">';
+  h+='<section class="panel"><h2 class="sec">Key publications</h2>'+(papers.length?papers.map(paperHtml).join(''):'<p class="muted small" style="margin:0">No publications are tagged with this subject yet.</p>')+'</section>';
+  if(relList.length)h+='<section class="panel"><h2 class="sec">Related subjects</h2><div class="pills">'+relList.map(function(k){return '<a class="pill" href="#/subject/'+enc(k)+'"><span class="dot" style="background:'+colourOf(k)+'"></span>'+esc(IX.S[k].name)+'</a>';}).join('')+'</div><p class="small muted" style="margin:12px 0 0">Subjects that the same researchers also work on.</p></section>';
+  h+='<section class="panel"><h2 class="sec">How links are made</h2><p class="small" style="margin:0;color:var(--text2)">A researcher is linked to a subject when it appears on their SUTD profile, when at least two of their publications since 2021 are on the subject, or both.</p></section>';
+  h+='</div></div></div>';
+  v.innerHTML=h;
+  var cap=40,nodes=[{id:'s:'+s.id,label:s.name,kind:'s',colour:t.colour,focus:true}],edges=[];
+  var lsC=ls.slice(0,cap);var inSet={};
+  lsC.forEach(function(l){var r=IX.R[l.r];if(!r)return;inSet[r.id]=1;nodes.push({id:'r:'+r.id,label:r.name,kind:'r',w:l.paperCount});edges.push(['s:'+s.id,'r:'+r.id]);});
+  D.collaborations.forEach(function(c){if(inSet[c.a]&&inSet[c.b])edges.push(['r:'+c.a,'r:'+c.b,'co']);});
+  drawNet($('#net'),nodes,edges,{height:420,note:ls.length>cap?('Showing '+cap+' of '+ls.length+' researchers'):''});
+}
+
+
+function renderCentres(v){
+  var h='<div class="wrap page">'+ehead('explore')+etabs('explore','centres')+'<p class="lede">Research centres and institutes listed on researchers\u2019 SUTD profiles. Select a centre to see its researchers and their main subjects.</p><div class="grid">';
+  D.centres.forEach(function(c){var rs=IX.rByC[c.name]||[];h+='<a class="card" href="#/centre/'+enc(c.name)+'"><div class="nm" style="font-weight:600">'+esc(c.name)+'</div>'+(c.notes?'<div class="small muted">'+esc(c.notes)+'</div>':'')+'<div class="foot"><span class="tag">'+plural(rs.length,'researcher')+'</span></div></a>';});
+  v.innerHTML=h+'</div></div>';
+}
+function renderCentre(v,c){
+  var rs=(IX.rByC[c.name]||[]).slice().sort(function(a,b){return norm(a.sortName).localeCompare(norm(b.sortName));});
+  var cnt={};rs.forEach(function(r){IX.sByR[r.id].forEach(function(l){cnt[l.s]=(cnt[l.s]||0)+1;});});
+  var top=Object.keys(cnt).filter(function(k){return IX.S[k];}).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,10);
+  var h='<div class="wrap page">'+crumbs([['Explore','#/explore'],['Research centres','#/explore/centres'],[c.name]])+'<h1 class="title">'+esc(c.name)+'</h1><p class="lede">'+(c.notes?esc(c.notes)+'. ':'')+plural(rs.length,'researcher')+' list this centre on their SUTD profile.</p>';
+  if(top.length)h+='<h2 class="sec">Main subjects</h2><div class="pills" style="margin-bottom:28px">'+top.map(function(k){return '<a class="pill" href="#/subject/'+enc(k)+'"><span class="dot" style="background:'+colourOf(k)+'"></span>'+esc(IX.S[k].name)+' <span class="n">'+cnt[k]+'</span></a>';}).join('')+'</div>';
+  h+='<h2 class="sec">Researchers</h2>'+(rs.length?'<div class="grid">'+rs.map(personCard).join('')+'</div>':'<div class="state"><b>No researchers listed</b><span>No researcher profile currently lists this centre.</span></div>');
+  v.innerHTML=h+'</div>';
+}
+
+
+function renderNetwork(v,params){
+  var sid=params.subject&&IX.S[params.subject]?params.subject:'';
+  var h='<div class="wrap page">'+ehead('experiment')+etabs('experiment','network')+'<p class="lede">'+(sid?'The researchers linked to the selected subject, and the co-authorship links between them.':'An overview of how subjects connect. Each circle is a subject, sized by the number of researchers, and a line means that researchers work on both subjects. Select a subject to focus on it.')+'</p>'+
+    '<div class="netctl"><label class="small muted" for="ns">Focus on a subject</label><select class="select" id="ns" style="max-width:360px"><option value="">Overview of all subjects</option>'+
+    D.themes.map(function(t){return '<optgroup label="'+esc(t.name)+'">'+(IX.sByT[t.id]||[]).slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===sid?' selected':'')+'>'+esc(s.name)+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>'+
+    (sid?'<a class="btn" href="#/subject/'+enc(sid)+'">Open the subject page</a><a class="linkbtn" href="#/experiment/network">Back to the overview</a>':'')+'</div><div class="net" id="net"></div>'+
+    '<div class="pills" style="margin-top:16px">'+D.themes.map(function(t){return '<span class="pill static"><span class="dot" style="background:'+t.colour+'"></span>'+esc(t.name)+'</span>';}).join('')+'</div></div>';
+  v.innerHTML=h;
+  $('#ns').addEventListener('change',function(){go(this.value?'#/experiment/network?subject='+enc(this.value):'#/experiment/network');});
+  var nodes=[],edges=[];
+  if(sid){
+    var ls=IX.rByS[sid].slice().sort(function(a,b){return b.paperCount-a.paperCount;}).slice(0,50),inSet={};
+    nodes.push({id:'s:'+sid,label:IX.S[sid].name,kind:'s',colour:colourOf(sid),focus:true});
+    ls.forEach(function(l){var r=IX.R[l.r];if(!r)return;inSet[r.id]=1;nodes.push({id:'r:'+r.id,label:r.name,kind:'r',w:l.paperCount});edges.push(['s:'+sid,'r:'+r.id]);});
+    D.collaborations.forEach(function(c){if(inSet[c.a]&&inSet[c.b])edges.push(['r:'+c.a,'r:'+c.b,'co']);});
+    drawNet($('#net'),nodes,edges,{height:560,note:IX.rByS[sid].length>50?'Showing 50 of '+IX.rByS[sid].length+' researchers':''});
+  } else {
+    var pair={};
+    D.researchers.forEach(function(r){var ss=IX.sByR[r.id].map(function(l){return l.s;});for(var i=0;i<ss.length;i++)for(var j=i+1;j<ss.length;j++){var k=ss[i]<ss[j]?ss[i]+'|'+ss[j]:ss[j]+'|'+ss[i];pair[k]=(pair[k]||0)+1;}});
+    D.subjects.forEach(function(s){if(IX.rByS[s.id].length)nodes.push({id:'s:'+s.id,label:s.name,kind:'s',colour:colourOf(s.id),w:IX.rByS[s.id].length});});
+    Object.keys(pair).filter(function(k){return pair[k]>=3;}).forEach(function(k){var p=k.split('|');edges.push(['s:'+p[0],'s:'+p[1],'',pair[k]]);});
+    drawNet($('#net'),nodes,edges,{height:600,overview:true,labelTop:12});
+  }
+}
+
+
+function drawNet(el,nodes,edges,o){
+  if(!el)return;
+  if(!window.d3){el.innerHTML='<div class="state"><b>The network view is unavailable</b><span>The drawing library could not be loaded. The lists on this page still show every connection.</span></div>';return;}
+  if(nodes.length<2){el.innerHTML='<div class="state" style="padding:48px 24px"><b>Nothing to connect yet</b><span>There are no linked subjects or collaborators to show.</span></div>';return;}
+  var W=el.clientWidth||800,H=o.height||420,narrow=W<560;if(narrow)H=Math.min(H,o.bridge?520:(o.overview?460:400));
+  var byId={};nodes.forEach(function(n){byId[n.id]=n;});
+  var L=edges.filter(function(e){return byId[e[0]]&&byId[e[1]]&&e[0]!==e[1];}).map(function(e){return {source:byId[e[0]],target:byId[e[1]],co:e[2]==='co',w:e[3]||1};});
+  var deg={};L.forEach(function(l){deg[l.source.id]=(deg[l.source.id]||0)+1;deg[l.target.id]=(deg[l.target.id]||0)+1;});
+  nodes.forEach(function(n){n.deg=deg[n.id]||0;n.r=o.overview?4+Math.sqrt(n.w||1)*(narrow?1.4:2):(n.focus?10:(n.kind==='s'?7:5));});
+  var cx=W/2,cy=H/2;
+  if(o.overview){
+    var themes=D.themes.map(function(t){return t.id;}),anchor={};
+    themes.forEach(function(t,i){var a=-Math.PI/2+i*2*Math.PI/themes.length;anchor[t]=[cx+Math.cos(a)*W*(narrow?0.26:0.3),cy+Math.sin(a)*H*0.29];});
+    nodes.forEach(function(n){var t=(themeOf(n.id.slice(2))||{}).id;n.ax=(anchor[t]||[cx,cy])[0];n.ay=(anchor[t]||[cx,cy])[1];n.x=n.ax+(Math.random()-.5)*20;n.y=n.ay+(Math.random()-.5)*20;});
+    var sim=d3.forceSimulation(nodes).force('link',d3.forceLink(L).distance(60).strength(0.02))
+      .force('charge',d3.forceManyBody().strength(narrow?-40:-90)).force('collide',d3.forceCollide().radius(function(d){return d.r+(narrow?3:6);}))
+      .force('x',d3.forceX(function(d){return d.ax;}).strength(0.22)).force('y',d3.forceY(function(d){return d.ay;}).strength(0.22)).stop();
+    for(var i=0;i<400;i++)sim.tick();
+    var best={};nodes.forEach(function(n){var t=(themeOf(n.id.slice(2))||{}).id;if(!best[t]||(n.w||0)>(best[t].w||0))best[t]=n;});Object.keys(best).forEach(function(k){best[k].themeTop=true;});
+  } else if(o.bridge){
+    function col(list,x,y0,y1){y0=y0===undefined?35:y0;y1=y1===undefined?H-35:y1;var step=(y1-y0)/Math.max(list.length,1);list.forEach(function(n,i){n.x=x;n.y=y0+step*(i+0.5);});}
+    var sA=nodes.filter(function(n){return n.side==='A';})[0],sB=nodes.filter(function(n){return n.side==='B';})[0];
+    var mid=nodes.filter(function(n){return n.side==='M';}),ao=nodes.filter(function(n){return n.side==='a';}),bo=nodes.filter(function(n){return n.side==='b';});
+    if(!narrow){sA.x=W*0.08;sA.y=cy-10;sB.x=W*0.92;sB.y=cy-10;col(mid,W*0.5);col(ao,W*0.3);col(bo,W*0.7);}
+    else{sA.x=W*0.5;sA.y=24;sB.x=W*0.5;sB.y=H-48;sA.bAnchor='middle';sB.bAnchor='middle';col(mid,W*0.22,78,H-96);}
+  } else {
+    var focus=nodes.filter(function(n){return n.focus;})[0]||nodes[0];focus.x=cx;focus.y=cy;focus.below=true;
+    var inner=nodes.filter(function(n){return n!==focus&&n.kind!==focus.kind;});
+    var outer=nodes.filter(function(n){return n!==focus&&n.kind===focus.kind;});
+    if(!outer.length){outer=inner;inner=[];}
+    var rx=Math.max(80,W/2-(narrow?78:150)),ry=H/2-34;
+    function place(list,fx,fy,offset){list.forEach(function(n,i){var a=-Math.PI/2+offset+i*2*Math.PI/list.length;n.a=a;n.x=cx+Math.cos(a)*fx;n.y=cy+Math.sin(a)*fy;});}
+    if(inner.length){place(inner,rx*0.42,ry*0.42,0);
+      outer.forEach(function(n){var sx=0,sy=0,k=0;L.forEach(function(l){var m=l.source===n?l.target:(l.target===n?l.source:null);if(m&&inner.indexOf(m)>=0){sx+=Math.cos(m.a);sy+=Math.sin(m.a);k++;}});n.pref=k?Math.atan2(sy,sx):99;});
+      outer.sort(function(a,b){return a.pref-b.pref;});
+    } else {
+      var adj={};L.forEach(function(l){if(l.co){(adj[l.source.id]=adj[l.source.id]||[]).push(l.target);(adj[l.target.id]=adj[l.target.id]||[]).push(l.source);}});
+      var seen={},ordered=[];outer.slice().sort(function(a,b){return (adj[b.id]||[]).length-(adj[a.id]||[]).length;}).forEach(function(s){if(seen[s.id])return;var q=[s];seen[s.id]=1;while(q.length){var n=q.shift();ordered.push(n);(adj[n.id]||[]).forEach(function(m){if(!seen[m.id]&&outer.indexOf(m)>=0){seen[m.id]=1;q.push(m);}});}});
+      outer=ordered;
+    }
+    place(outer,rx,ry,outer.length>1?Math.PI/outer.length:0);
+  }
+  
+  var limit=o.overview?(o.labelTop||12):(nodes.length<=(narrow?14:26)?nodes.length:(narrow?8:16));
+  if(narrow&&o.overview)limit=8;
+  var ranked=nodes.slice().sort(function(a,b){function sc(n){return (n.focus?1e9:0)+(n.themeTop?1e6:0)+(o.overview?(n.w||0):n.deg+(n.kind==='s'?3:0)+(n.w||0)/10);}return sc(b)-sc(a);});
+  var boxes=nodes.map(function(n){return [n.x-n.r-2,n.y-n.r-2,n.x+n.r+2,n.y+n.r+2,n.id];});
+  ranked.forEach(function(n,i){n.key=false;if(i>=limit)return;var w=n.label.length*(narrow?5.6:6.1)+4,h=14;
+    var x0,y0;
+    if(n.below){n.anchor=n.bAnchor||'middle';n.lx=n.anchor==='start'?-n.r:(n.anchor==='end'?n.r:0);n.ly=n.r+15;
+      x0=n.anchor==='middle'?n.x-w/2:(n.anchor==='start'?n.x+n.lx:n.x+n.lx-w);y0=n.y+n.r+3;}
+    else{var right=o.overview?true:(o.bridge&&narrow?true:n.x>=cx-1);n.anchor=right?'start':'end';n.lx=right?n.r+5:-(n.r+5);n.ly=4;x0=right?n.x+n.lx:n.x+n.lx-w;y0=n.y-h/2;}
+    var bx=[x0,y0,x0+w,y0+h];
+    var hit=boxes.some(function(b){return b[4]!==n.id&&!(o.overview&&b[4]!=='label')&&!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3]);})||bx[0]<2||bx[2]>W-2;
+    if(!hit){bx.push('label');boxes.push(bx);n.key=true;}
+  });
+  el.innerHTML='';
+  var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H).attr('role','img').attr('aria-label','Network diagram');
+  var maxW=d3.max(L,function(l){return l.w;})||1;
+  function path(d){var s=d.source,t=d.target;if(!o.overview&&!o.bridge&&d.co&&!s.focus&&!t.focus){var mx=(s.x+t.x)/2,my=(s.y+t.y)/2,qx=mx+(cx-mx)*0.45,qy=my+(cy-my)*0.45;return 'M'+s.x+','+s.y+'Q'+qx+','+qy+' '+t.x+','+t.y;}if(o.bridge&&d.co){var mx2=(s.x+t.x)/2,my2=(s.y+t.y)/2;return 'M'+s.x+','+s.y+'Q'+(mx2+(s.x===t.x?18:0))+','+my2+' '+t.x+','+t.y;}return 'M'+s.x+','+s.y+'L'+t.x+','+t.y;}
+  var link=svg.append('g').attr('fill','none').selectAll('path').data(L).join('path').attr('d',path)
+    .attr('stroke','var(--link)').attr('stroke-width',function(d){return o.overview?0.5+1.5*d.w/maxW:(d.co?1.1:0.9);})
+    .attr('stroke-dasharray',function(d){return d.co?'3 3':null;}).attr('stroke-opacity',function(d){return (!o.overview&&!d.co&&!d.source.focus&&!d.target.focus)?0.45:1;});
+  var g=svg.append('g').selectAll('g').data(nodes).join('g').attr('class',function(d){return 'node'+(d.key?' key':'');}).attr('transform',function(d){return 'translate('+d.x+','+d.y+')';})
+    .attr('tabindex',0).attr('role','link').attr('aria-label',function(d){return 'Open '+d.label;});
+  g.append('title').text(function(d){return d.label;});
+  g.append('circle').attr('r',function(d){return d.r;}).attr('fill',function(d){return d.kind==='s'?d.colour:'var(--card2)';})
+    .attr('stroke',function(d){return d.kind==='s'?(d.focus?'var(--text)':'none'):(d.focus?'var(--text)':'var(--text3)');}).attr('stroke-width',function(d){return d.focus?2:1;}).attr('fill-opacity',function(d){return d.kind==='s'?0.92:1;});
+  g.append('text').attr('x',function(d){return d.lx!==undefined?d.lx:d.r+5;}).attr('y',function(d){return d.ly!==undefined?d.ly:4;}).attr('text-anchor',function(d){return d.anchor||'start';}).text(function(d){return d.key?d.label:'';});
+  function nb(d){var s={};s[d.id]=1;L.forEach(function(l){if(l.source.id===d.id)s[l.target.id]=1;if(l.target.id===d.id)s[l.source.id]=1;});return s;}
+  g.on('mouseenter focus',function(e,d){var s=nb(d);g.style('opacity',function(n){return s[n.id]?1:0.22;});link.style('opacity',function(l){return l.source.id===d.id||l.target.id===d.id?1:0.08;});
+      var t=d3.select(this).select('text');if(!d.key){var right=o.overview||d.x>=cx;t.attr('text-anchor',right?'start':'end').attr('x',right?d.r+5:-(d.r+5)).attr('y',4);}t.text(d.label);d3.select(this).raise();})
+   .on('mouseleave blur',function(e,d){g.style('opacity',1);link.style('opacity',1);d3.select(this).select('text').text(d.key?d.label:'');})
+   .on('click',function(e,d){openNode(d);})
+   .on('keydown',function(e,d){if(e.key==='Enter')openNode(d);});
+  function openNode(d){var p=d.id.split(':');go(p[0]==='s'?'#/subject/'+enc(p[1]):(p[0]==='p'?'#/partner/'+enc(p[1]):'#/researcher/'+enc(p[1])));}
+  var leg=d3.select(el).append('div').attr('class','legend');
+  if(!o.overview)leg.html('<span><span class="dot" style="background:var(--card2);border:1px solid var(--text3)"></span>Researcher</span><span><span class="dot" style="background:var(--text3)"></span>'+(o.bridge?'Subject':'Subject or institution')+', coloured by theme</span><span><svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="var(--text3)" stroke-dasharray="3 3"/></svg>Co-authors</span>');
+  else leg.html('<span>Point at a circle to see its name, and select it to open the subject.</span>');
+  if(o.note)d3.select(el).append('div').attr('class','cap').text(o.note);
+}
+
+
+window.__kmapBack=goBack;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="surprise"]');if(b){e.preventDefault();surprise();}});
+document.addEventListener('DOMContentLoaded',function(){
+  $('#menuBtn').addEventListener('click',function(){var o=$('nav.main').classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');});
+  var themeBtn=$('#themeBtn'),themeBtn2=$('#themeBtn2');
+  function applyTheme(light){document.body.classList.toggle('light',light);themeBtn.textContent=light?'Dark mode':'Light mode';themeBtn2.textContent=light?'Switch to dark mode':'Switch to light mode';}
+  var pref=null;try{pref=localStorage.getItem('kmap_theme');}catch(e){}
+  applyTheme(pref==='light');
+  function toggleTheme(){var l=!document.body.classList.contains('light');applyTheme(l);try{localStorage.setItem('kmap_theme',l?'light':'dark');}catch(e){} if(D)route();}
+  themeBtn.addEventListener('click',toggleTheme);themeBtn2.addEventListener('click',toggleTheme);
+  boot();
+});
+
+
+
+var HERO_REDUCE=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var HERO_EC=['#1a9dff','#4caf50','#ff9f1c','#b963ff'];
+var HERO_WORDS=[ 
+ {t:'Quantum Technologies',c:'#b963ff'},
+ {t:'Urban Mobility and Transport',c:'#ff9f1c'},
+ {t:'Sustainability and Energy',c:'#4caf50'},
+ {t:'Human-Computer Interaction',c:'#1a9dff'},
+ {t:'Optics and Lasers',c:'#b963ff'}
+];
+var heroNet=null;        
+var heroRotTimers=[];
+var heroRotVis=null;     
+
+var HERO_ROT_RESEARCH_MS=4000;
+var HERO_ROT_WORD_MS=2100;
+function heroDiveColour(){return (getComputedStyle(document.body).getPropertyValue('--dive')||'#eff78f').trim();}
+function stopHeroFX(){
+  if(heroNet){heroNet.stop();heroNet=null;}
+  heroRotTimers.forEach(function(t){clearTimeout(t);});heroRotTimers=[];
+  if(heroRotVis){document.removeEventListener('visibilitychange',heroRotVis);heroRotVis=null;}
+}
+function heroFX(){
+  stopHeroFX();
+  var net=document.getElementById('heronet');
+  if(net)heroNet=startHeroNet(net);
+  var rot=document.getElementById('rot');
+  if(rot)startHeroRot(rot);
+}
+ 
+function startHeroNet(cv){
+  var hero=cv.parentNode, ctx=cv.getContext('2d');
+  var idx={}, nodes=[], links=[];
+  var themeE={};
+  D.themes.forEach(function(t,i){themeE[t.id]=EC_(i);});
+  function EC_(i){return HERO_EC[i%4];}
+  var cnt={}; D.links.forEach(function(l){cnt[l.s]=(cnt[l.s]||0)+1;});
+  D.subjects.forEach(function(s){idx[s.id]=nodes.length;nodes.push({s:s,w:cnt[s.id]||1,c:themeE[s.theme]||'#888'});});
+  var byR={}; D.links.forEach(function(l){(byR[l.r]=byR[l.r]||[]).push(l.s);});
+  var pc={};
+  Object.keys(byR).forEach(function(r){var ss=byR[r].filter(function(x,i,a){return a.indexOf(x)===i;}).sort();for(var i=0;i<ss.length;i++)for(var j=i+1;j<ss.length;j++){var k=ss[i]+'|'+ss[j];pc[k]=(pc[k]||0)+1;}});
+  Object.keys(pc).forEach(function(k){if(pc[k]>=3){var p=k.split('|');if(idx[p[0]]!==undefined&&idx[p[1]]!==undefined)links.push([idx[p[0]],idx[p[1]],pc[k]]);}});
+  var W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+  var zones=[[0.10,0.22],[0.32,0.10],[0.70,0.10],[0.90,0.24],[0.88,0.78],[0.12,0.80],[0.5,0.92]];
+  var tIndex={}; D.themes.forEach(function(t,i){tIndex[t.id]=i;});
+  function layout(){
+    var seed=7; function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+    nodes.forEach(function(n){
+      var z=zones[tIndex[n.s.theme]%zones.length];
+      n.bx=z[0]*W+(rnd()-0.5)*W*0.26; n.by=z[1]*H+(rnd()-0.5)*H*0.34;
+      if(n.ph===undefined){n.ph=rnd()*6.28; n.sp=0.25+rnd()*0.35; n.amp=9+rnd()*15; n.r=2.2+Math.sqrt(n.w)*0.9; n.dx=0;n.dy=0;}
+    });
+  }
+  function size(){W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);layout();}
+  size();
+  var mouse={x:-9999,y:-9999};
+  function onMove(e){var b=hero.getBoundingClientRect();mouse.x=e.clientX-b.left;mouse.y=e.clientY-b.top;}
+  function onLeave(){mouse.x=-9999;mouse.y=-9999;}
+  hero.addEventListener('pointermove',onMove);
+  hero.addEventListener('pointerleave',onLeave);
+  var t0=performance.now(), raf=null, stopped=false;
+  function frame(now){
+    raf=null;
+    if(stopped)return;
+    var t=(now-t0)/1000;
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach(function(n){
+      var ox=HERO_REDUCE?0:Math.sin(t*n.sp+n.ph)*n.amp, oy=HERO_REDUCE?0:Math.cos(t*n.sp*0.8+n.ph)*n.amp*0.7;
+      var x=n.bx+ox, y=n.by+oy;
+      if(!HERO_REDUCE){
+        var ddx=x-mouse.x, ddy=y-mouse.y, d=Math.sqrt(ddx*ddx+ddy*ddy);
+        var push=d<170?(1-d/170)*46:0;
+        var tx=d>0?ddx/d*push:0, ty=d>0?ddy/d*push:0;
+        n.dx+=(tx-n.dx)*0.08; n.dy+=(ty-n.dy)*0.08;
+      }
+      n.x=x+n.dx; n.y=y+n.dy;
+      
+      var nx=(n.x-W*0.26)/(W*0.30), ny=(n.y-H*0.46)/(H*0.34);
+      var e=Math.sqrt(nx*nx+ny*ny);
+      n.fade=Math.max(0.12,Math.min(1,(e-0.55)/0.6));
+    });
+    links.forEach(function(l){
+      var a=nodes[l[0]],b=nodes[l[1]];
+      ctx.strokeStyle=a.c; ctx.globalAlpha=0.22*Math.min(a.fade,b.fade)*(0.6+Math.min(l[2],8)/8*0.6); ctx.lineWidth=0.8;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    });
+    nodes.forEach(function(n){
+      ctx.globalAlpha=0.8*n.fade; ctx.fillStyle=n.c;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.2832);ctx.fill();
+      ctx.globalAlpha=0.10*n.fade; ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.6,0,6.2832);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    schedule();
+  }
+  function schedule(){
+    
+    if(stopped||HERO_REDUCE||document.hidden||!cv.isConnected)return;
+    if(raf===null)raf=requestAnimationFrame(frame);
+  }
+  function onResize(){if(stopped||!cv.isConnected)return;size();frame(performance.now());}
+  function onVis(){if(document.hidden){if(raf!==null){cancelAnimationFrame(raf);raf=null;}}else schedule();}
+  window.addEventListener('resize',onResize);
+  document.addEventListener('visibilitychange',onVis);
+  frame(performance.now());
+  return {stop:function(){
+    stopped=true;
+    if(raf!==null){cancelAnimationFrame(raf);raf=null;}
+    window.removeEventListener('resize',onResize);
+    document.removeEventListener('visibilitychange',onVis);
+    hero.removeEventListener('pointermove',onMove);
+    hero.removeEventListener('pointerleave',onLeave);
+  },running:function(){return raf!==null;}};
+}
+ 
+function startHeroRot(rot){
+  var cur=rot.querySelector('.rotw');
+  function setW(el){
+    var h1=rot.closest('h1');
+    if(h1){ 
+      h1.style.fontSize='';
+      var base=parseFloat(getComputedStyle(h1).fontSize), avail=h1.clientWidth-4, w=el.offsetWidth;
+      Array.prototype.forEach.call(rot.children,function(k){w=Math.max(w,k.offsetWidth);}); 
+      if(w>avail)h1.style.fontSize=Math.floor(base*avail/w*0.97)+'px';
+    }
+    rot.style.width=el.offsetWidth+'px';
+  }
+  function show(w,animate){
+    if(!animate){cur.textContent=w.t;cur.style.color=w.c;setW(cur);return;}
+    var nx=document.createElement('span'); nx.className='rotw in'; nx.textContent=w.t; nx.style.color=w.c; nx.setAttribute('aria-hidden','true');
+    rot.appendChild(nx);
+    var out=cur;
+    out.classList.add('out');
+    setW(nx);
+    cur=nx;
+    heroRotTimers.push(setTimeout(function(){ if(out.parentNode)out.parentNode.removeChild(out); nx.classList.remove('in'); if(nx.isConnected)setW(nx); },700));
+  }
+  var research={t:'Research',c:heroDiveColour()};
+  cur.setAttribute('aria-hidden','true');
+  show(research,false);
+  window.addEventListener('resize',function(){if(cur.isConnected)setW(cur);});
+  if(HERO_REDUCE)return; 
+  
+  var loop=[research].concat(HERO_WORDS), pos=0;
+  var timer=null, startedAt=0, left=0; 
+  function hold(i){return i===0?HERO_ROT_RESEARCH_MS:HERO_ROT_WORD_MS;}
+  function clearLoopTimer(){
+    if(timer===null)return;
+    clearTimeout(timer);
+    var k=heroRotTimers.indexOf(timer); if(k>=0)heroRotTimers.splice(k,1);
+    timer=null;
+  }
+  function arm(ms){ 
+    clearLoopTimer();
+    left=ms; startedAt=performance.now();
+    timer=setTimeout(tick,ms);
+    heroRotTimers.push(timer);
+  }
+  function tick(){
+    clearLoopTimer(); 
+    if(!rot.isConnected)return; 
+    pos=(pos+1)%loop.length;
+    show(loop[pos],true);
+    arm(hold(pos));
+  }
+  function onVis(){
+    if(!rot.isConnected)return;
+    if(document.visibilityState==='hidden'){
+      if(timer!==null){left=Math.max(0,left-(performance.now()-startedAt));clearLoopTimer();} 
+    }else if(timer===null){
+      arm(left); 
+    }
+  }
+  if(heroRotVis)document.removeEventListener('visibilitychange',heroRotVis); 
+  heroRotVis=onVis;
+  document.addEventListener('visibilitychange',heroRotVis);
+  left=hold(0);
+  if(document.visibilityState!=='hidden')arm(left); 
+}
+
+})();
+</script>
+</body>
+</html>

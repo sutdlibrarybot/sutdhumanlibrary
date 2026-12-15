@@ -1,0 +1,79 @@
+# Download the public Apps Script JSON feed and, when it is valid and
+# different, commit data.json. 02:00 Asia/Singapore is 18:00 UTC.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+env:
+  FEED_URL: https://script.google.com/macros/s/AKfycbwBFzBOey438yJuOFKzIjIfD-BLWOp3U03HzJ11usAu7sOymPbmbltKbiUzfkRDTy7s/exec?format=json
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download feed
+        run: |
+          set -euo pipefail
+          curl -fsSL -L --retry 3 --retry-all-errors --retry-delay 5 \
+            -o /tmp/kmap-data.json \
+            "$FEED_URL"
+
+      - name: Validate feed
+        run: |
+          set -euo pipefail
+          python3 - << 'PY'
+          import json, sys
+          path = "/tmp/kmap-data.json"
+          try:
+              with open(path, encoding="utf-8") as f:
+                  data = json.load(f)
+          except Exception as exc:
+              print(f"Invalid JSON: {exc}", file=sys.stderr)
+              sys.exit(1)
+          if isinstance(data, str):
+              try:
+                  data = json.loads(data)
+              except Exception as exc:
+                  print(f"Invalid JSON string: {exc}", file=sys.stderr)
+                  sys.exit(1)
+          if not isinstance(data, dict):
+              print("Feed JSON is not an object", file=sys.stderr)
+              sys.exit(1)
+          researchers = data.get("researchers")
+          subjects = data.get("subjects")
+          n_researchers = len(researchers) if isinstance(researchers, list) else None
+          if not isinstance(researchers, list) or n_researchers < 100:
+              print(f"researchers must be an array of at least 100 entries (got {n_researchers})", file=sys.stderr)
+              sys.exit(1)
+          if "subjects" not in data or not isinstance(subjects, list) or len(subjects) < 1:
+              print("subjects must be present and a non-empty array", file=sys.stderr)
+              sys.exit(1)
+          print(f"Valid feed: {n_researchers} researchers, {len(subjects)} subjects")
+          PY
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          if cmp -s /tmp/kmap-data.json data.json; then
+            echo "data.json is unchanged; leaving it untouched."
+            exit 0
+          fi
+          cp /tmp/kmap-data.json data.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Refresh research data from the Apps Script feed"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
